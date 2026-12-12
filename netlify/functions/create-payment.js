@@ -38,7 +38,7 @@ exports.handler = async function (event) {
       return { statusCode: 409, body: JSON.stringify({ error: 'Dit product is uitverkocht.' }) };
     }
     if (product.stock != null && quantity > Number(product.stock)) {
-      return { statusCode: 409, body: JSON.stringify({ error: `Er zijn nog maar ${product.stock} stuks op voorraad.` }) };
+      return { statusCode: 409, body: JSON.stringify({ error: 'Dit aantal is niet meer beschikbaar.' }) };
     }
     const total = (Number(product.price) * quantity).toFixed(2);
 
