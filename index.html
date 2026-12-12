@@ -328,7 +328,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
   async function sbGet(path){
     var controller = new AbortController();
-    var timer = setTimeout(function(){ controller.abort(); }, 12000);
+    var timer = setTimeout(function(){ controller.abort(); }, 30000);
     try{
       var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
@@ -339,15 +339,26 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     } finally { clearTimeout(timer); }
   }
 
+  var FALLBACK_PRODUCTS = [
+    {id:'astronaut-cream',name:'Astronautkaars – Crème',category:'candle',price:14.95,description:'Speelse handgemaakte astronautkaars in crème. Leuk cadeau voor kinderen, jongeren en ruimtevaartfans.',image_url:'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/astronaut-cream.jpg',stock:3},
+    {id:'astronaut-red',name:'Astronautkaars – Rood',category:'candle',price:14.95,description:'Speelse handgemaakte astronautkaars in rood. Leuk cadeau voor kinderen, jongeren en ruimtevaartfans.',image_url:'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/astronaut-red.jpg',stock:3},
+    {id:'peony-red',name:'Pioenrooskaars – Rood',category:'candle',price:12.95,description:'Gedetailleerde handgemaakte pioenrooskaars in rood. Romantisch als decoratie en mooi als cadeau.',image_url:'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/peony-red.jpg',stock:3},
+    {id:'peony-turquoise',name:'Pioenrooskaars – Turquoise',category:'candle',price:12.95,description:'Gedetailleerde handgemaakte pioenrooskaars in turquoise. Fris en elegant als decoratie.',image_url:'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/peony-turquoise.jpg',stock:3},
+    {id:'pumpkin-set',name:'Pompoenkaarsen – Set van 2',category:'candle',price:14.95,description:'Twee handgemaakte pompoenkaarsen in warme crèmekleur, groot en klein.',image_url:'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/pumpkin-set.jpg',stock:3},
+    {id:'chrysanthemum',name:'Chrysantkaars – Ivoorwit',category:'candle',price:12.95,description:'Ronde handgemaakte chrysantkaars met fijne bloemblaadjes in ivoorwit.',image_url:'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/chrysanthemum.jpg',stock:3},
+    {id:'party-hat',name:'Feesthoedkaars – Rood',category:'candle',price:9.95,description:'Kleine handgemaakte feesthoedkaars in rood met decoratieve rand.',image_url:'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/party-hat.jpg',stock:3}
+  ];
   async function loadData(){
+    if(!products.length){ products = FALLBACK_PRODUCTS; renderGrid(); }
     try{
-      products = await sbGet('products?select=*&order=created_at.desc');
-      var s = await sbGet('settings?id=eq.1&select=*');
-      settings = (s && s[0]) || {};
+      var results = await Promise.all([
+        sbGet('products?select=*&order=created_at.desc'),
+        sbGet('settings?id=eq.1&select=*')
+      ]);
+      if(results[0] && results[0].length) products = results[0];
+      settings = (results[1] && results[1][0]) || {};
     }catch(err){
-      console.error('load failed', err); products = [];
-      document.getElementById('grid').innerHTML = '<div class="empty-note" style="grid-column:1/-1;">'+tr('loadError')+'</div>';
-      renderFooter(); return;
+      console.error('load failed, showing catalogue', err);
     }
     renderGrid();
     renderFooter();
