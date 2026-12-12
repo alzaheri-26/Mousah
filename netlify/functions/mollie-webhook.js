@@ -18,9 +18,10 @@ exports.handler = async function (event) {
     });
     const payment = await res.json();
     const status = payment.status || 'unknown';
-    const orderId = payment.metadata && payment.metadata.orderId;
+    const orderIds = payment.metadata && (payment.metadata.orderIds || payment.metadata.orderId);
+    const orderIdList = orderIds ? String(orderIds).split(',') : [];
 
-    if (orderId) {
+    for (const orderId of orderIdList) {
       const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}&select=*`, {
         headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
       });

@@ -12,58 +12,42 @@ exports.handler = async function (event) {
 
   try {
     const body = JSON.parse(event.body || '{}');
-    const { productId, qty, name, phone, address, notes } = body;
-
-    if (!productId || !qty || !name || !phone || !address) {
+    const { name, phone, address, notes } = body;
+    let items = Array.isArray(body.items) ? body.items : (body.productId ? [{productId: body.productId, qty: body.qty}] : []);
+    items = items.filter(i => i && i.productId).slice(0, 20);
+    if (!items.length || !name || !phone || !address) {
       return { statusCode: 400, body: JSON.stringify({ error: 'Ontbrekende gegevens' }) };
     }
-
-    const prodRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(productId)}&select=*`,
-      {
-        headers: {
-          apikey: SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
-        }
-      }
-    );
-    const products = await prodRes.json();
-    const product = products && products[0];
-    if (!product) {
-      return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
+    const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` };
+    let subtotal = 0; const lines = [];
+    for (const item of items) {
+      const quantity = Math.max(1, parseInt(item.qty, 10) || 1);
+      const prodRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(item.productId)}&select=*`, { headers });
+      const products = await prodRes.json();
+      const product = products && products[0];
+      if (!product) return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
+      if (product.stock != null && Number(product.stock) < quantity) return { statusCode: 409, body: JSON.stringify({ error: 'Dit aantal is niet meer beschikbaar.' }) };
+      subtotal += Number(product.price) * quantity;
+      lines.push({ product, quantity });
     }
-
-    const quantity = Math.max(1, parseInt(qty, 10) || 1);
-    const subtotal = Number(product.price) * quantity;
     const shipping = subtotal >= 35 ? 0 : 4.95;
     const total = (subtotal + shipping).toFixed(2);
-
+    const orderRows = lines.map((l, idx) => ({
+      product_id: l.product.id, product_name: l.product.name, price: l.product.price, qty: l.quantity,
+      total: idx === 0 ? total : (Number(l.product.price) * l.quantity).toFixed(2),
+      customer_name: name, phone: phone, address: address,
+      notes: (notes || '') + (lines.length > 1 ? ` [Winkelwagen ${lines.length} producten, verzending €${shipping.toFixed(2)}]` : ''),
+      status: 'open'
+    }));
     const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=representation'
-      },
-      body: JSON.stringify({
-        product_id: product.id,
-        product_name: product.name,
-        price: product.price,
-        qty: quantity,
-        total: total,
-        customer_name: name,
-        phone: phone,
-        address: address,
-        notes: notes || '',
-        status: 'open'
-      })
+      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify(orderRows)
     });
     const orderData = await orderRes.json();
-    const order = orderData && orderData[0];
-    if (!order) {
-      return { statusCode: 500, body: JSON.stringify({ error: 'Bestelling kon niet worden aangemaakt' }) };
-    }
+    if (!orderData || !orderData.length) return { statusCode: 500, body: JSON.stringify({ error: 'Bestelling kon niet worden aangemaakt' }) };
+    const order = orderData[0];
+    const orderIds = orderData.map(o => o.id).join(',');
+    const description = 'Bestelling: ' + lines.map(l => `${l.product.name} (x${l.quantity})`).join(', ');
 
     const mollieRes = await fetch('https://api.mollie.com/v2/payments', {
       method: 'POST',
@@ -73,10 +57,10 @@ exports.handler = async function (event) {
       },
       body: JSON.stringify({
         amount: { currency: 'EUR', value: total },
-        description: `Bestelling: ${product.name} (x${quantity})`,
+        description: description.slice(0,255),
         redirectUrl: `${SITE_URL}/bedankt.html?order=${order.id}`,
         webhookUrl: `${SITE_URL}/.netlify/functions/mollie-webhook`,
-        metadata: { orderId: order.id }
+        metadata: { orderId: order.id, orderIds: orderIds }
       })
     });
     const molliePayment = await mollieRes.json();
@@ -85,7 +69,7 @@ exports.handler = async function (event) {
       return { statusCode: 500, body: JSON.stringify({ error: 'Mollie-betaling kon niet worden aangemaakt', details: molliePayment }) };
     }
 
-    await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${order.id}`, {
+    await fetch(`${SUPABASE_URL}/rest/v1/orders?id=in.(${orderIds})`, {
       method: 'PATCH',
       headers: {
         apikey: SUPABASE_SERVICE_ROLE_KEY,
