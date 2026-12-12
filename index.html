@@ -304,7 +304,12 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   function tr(key){ return (I18N[currentLang] && I18N[currentLang][key]) || I18N.nl[key] || key; }
   function productText(p){
     var x = PRODUCT_I18N[p.id] && PRODUCT_I18N[p.id][currentLang];
-    return x ? {name:x[0], description:x[1]} : {name:p.name, description:p.description || ''};
+    var base = x ? {name:x[0], description:x[1]} : {name:p.name, description:p.description || ''};
+    if(p.category === 'candle'){
+      var note = currentLang === 'ar' ? ' شمعة غير معطّرة.' : currentLang === 'en' ? ' Unscented candle.' : ' Ongeparfumeerde kaars.';
+      if(base.description.indexOf(note.trim()) === -1) base.description += note;
+    }
+    return base;
   }
   function applyLang(lang){
     currentLang = I18N[lang] ? lang : 'nl';
