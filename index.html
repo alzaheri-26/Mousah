@@ -110,10 +110,14 @@
   .hint{font-size:12px;color:var(--text-muted);margin-top:4px;}
   .divider-label{font-size:12px;color:var(--gold-dim);letter-spacing:.06em;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line);}
   .divider-label:first-child{border-top:none;margin-top:0;padding-top:0;}
+  .lang-bar{position:fixed;top:14px;inset-inline-end:14px;z-index:60;display:flex;gap:6px;background:rgba(11,9,6,.88);border:1px solid var(--line);border-radius:999px;padding:5px;}
+  .lang-bar button{background:transparent;color:var(--text-muted);border:none;border-radius:999px;padding:6px 11px;font-weight:700;cursor:pointer;font-size:13px;}
+  .lang-bar button.active{background:var(--gold);color:#1a1207;}
   @media (max-width:520px){.row2{grid-template-columns:1fr;}.strip{gap:26px;}}
 </style>
 </head>
 <body>
+<div class="lang-bar" aria-label="Language"><button data-lang="nl">NL</button><button data-lang="en">EN</button><button data-lang="ar">العربية</button></div>
 
 <header class="hero">
   <div class="wrap">
@@ -126,28 +130,28 @@
     <h1 class="brand-name-en en">Mousah Al Zaheri</h1>
     <p class="brand-name-ar">Because you deserve to feel special</p>
     <div class="ornament-line" style="margin-top:22px;"></div>
-    <p class="tagline" id="tagline-text">Handgemaakte sierkaarsen en authentieke Arabische parfums, met een vleugje luxe dat bij u past.
+    <p class="tagline" id="tagline-text" data-i18n-html="tagline">Handgemaakte sierkaarsen en authentieke Arabische parfums, met een vleugje luxe dat bij u past.
       <span class="sub2">Beperkte oplages, met zorg gemaakt.</span>
     </p>
   </div>
 </header>
 
 <section class="strip">
-  <div class="strip-item"><div class="ic">✦</div><div class="t">Met de hand gemaakt, tot in het kleinste detail</div></div>
-  <div class="strip-item"><div class="ic">✦</div><div class="t">Hoogwaardige, authentieke ingrediënten</div></div>
-  <div class="strip-item"><div class="ic">✦</div><div class="t">Luxe verpakking, perfect als cadeau</div></div>
+  <div class="strip-item"><div class="ic">✦</div><div class="t" data-i18n="strip1">Met de hand gemaakt, tot in het kleinste detail</div></div>
+  <div class="strip-item"><div class="ic">✦</div><div class="t" data-i18n="strip2">Hoogwaardige, authentieke ingrediënten</div></div>
+  <div class="strip-item"><div class="ic">✦</div><div class="t" data-i18n="strip3">Luxe verpakking, perfect als cadeau</div></div>
 </section>
 
 <section class="section">
   <div class="wrap">
     <div class="section-head">
-      <h2>Onze collectie</h2>
-      <p>Sierkaarsen en Arabische parfums — elk stuk gemaakt met liefde en oog voor detail</p>
+      <h2 data-i18n="collection">Onze collectie</h2>
+      <p data-i18n="collectionSub">Sierkaarsen en Arabische parfums — elk stuk gemaakt met liefde en oog voor detail</p>
     </div>
     <div class="tabs">
-      <button class="tab active" data-filter="all">Alles</button>
-      <button class="tab" data-filter="candle">Sierkaarsen</button>
-      <button class="tab" data-filter="perfume">Arabische parfums</button>
+      <button class="tab active" data-filter="all" data-i18n="all">Alles</button>
+      <button class="tab" data-filter="candle" data-i18n="candles">Sierkaarsen</button>
+      <button class="tab" data-filter="perfume" data-i18n="perfumes">Arabische parfums</button>
     </div>
     <div id="grid" class="grid"><div class="empty-note">Producten worden geladen...</div></div>
   </div>
@@ -156,8 +160,8 @@
 <section class="section">
   <div class="wrap">
     <div class="section-head">
-      <h2>Bestellen, verzending &amp; retour</h2>
-      <p>Verzendkosten en de verwachte levertijd zie je vóór het betalen. Niet tevreden? Je kunt je bestelling binnen 14 dagen na ontvangst retourneren. Kaarsen moeten ongebruikt en onbeschadigd zijn; geopende verzegelde parfums kunnen om hygiënische redenen niet worden geretourneerd. De kosten voor retourzending zijn voor de klant. Wij betalen het aankoopbedrag binnen 14 dagen na ontvangst van de retour terug. Mousah Al Zaheri is een handelsnaam van De Rijnvlier.</p>
+      <h2 data-i18n="shippingTitle">Bestellen, verzending &amp; retour</h2>
+      <p data-i18n="shippingText">Verzendkosten en de verwachte levertijd zie je vóór het betalen. Niet tevreden? Je kunt je bestelling binnen 14 dagen na ontvangst retourneren. Kaarsen moeten ongebruikt en onbeschadigd zijn; geopende verzegelde parfums kunnen om hygiënische redenen niet worden geretourneerd. De kosten voor retourzending zijn voor de klant. Wij betalen het aankoopbedrag binnen 14 dagen na ontvangst van de retour terug. Mousah Al Zaheri is een handelsnaam van De Rijnvlier.</p>
     </div>
   </div>
 </section>
@@ -174,21 +178,21 @@
 <div class="overlay" id="order-overlay">
   <div class="modal">
     <button class="close-x" data-close-order>×</button>
-    <h3>Bestelling bevestigen</h3>
-    <p class="sub">Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina</p>
+    <h3 data-i18n="confirmOrder">Bestelling bevestigen</h3>
+    <p class="sub" data-i18n="orderSub">Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina</p>
     <div class="order-summary" id="order-summary"></div>
     <form id="order-form">
-      <div class="field"><label>Volledige naam</label><input type="text" id="of-name" required></div>
+      <div class="field"><label data-i18n="fullName">Volledige naam</label><input type="text" id="of-name" required></div>
       <div class="row2">
-        <div class="field"><label>Telefoonnummer</label><input type="tel" id="of-phone" required placeholder="06xxxxxxxx"></div>
-        <div class="field"><label>Aantal</label><input type="number" id="of-qty" min="1" value="1" required></div>
+        <div class="field"><label data-i18n="phone">Telefoonnummer</label><input type="tel" id="of-phone" required placeholder="06xxxxxxxx"></div>
+        <div class="field"><label data-i18n="quantity">Aantal</label><input type="number" id="of-qty" min="1" value="1" required></div>
       </div>
-      <div class="field"><label>Bezorgadres</label><input type="text" id="of-address" required></div>
-      <div class="field"><label>Extra opmerkingen (optioneel)</label><textarea id="of-notes" placeholder="Bijv.: gewenste kleur, geurvoorkeur..."></textarea></div>
-      <div class="payment-note">Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).</div>
+      <div class="field"><label data-i18n="address">Bezorgadres</label><input type="text" id="of-address" required></div>
+      <div class="field"><label data-i18n="notes">Extra opmerkingen (optioneel)</label><textarea id="of-notes" placeholder="Bijv.: gewenste kleur, geurvoorkeur..."></textarea></div>
+      <div class="payment-note" data-i18n="paymentNote">Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).</div>
       <div class="modal-actions">
-        <button type="button" class="btn ghost block" data-close-order>Annuleren</button>
-        <button type="submit" class="btn primary block" id="order-submit-btn">Doorgaan naar betalen</button>
+        <button type="button" class="btn ghost block" data-close-order data-i18n="cancel">Annuleren</button>
+        <button type="submit" class="btn primary block" id="order-submit-btn" data-i18n="pay">Doorgaan naar betalen</button>
       </div>
       <div class="status-msg" id="order-status"></div>
     </form>
@@ -281,8 +285,41 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   var adminPassword = null;
   var pfImageFile = null;
 
+
+  var currentLang = localStorage.getItem('mz-lang') || 'nl';
+  var I18N = {
+    nl:{tagline:'Handgemaakte sierkaarsen en authentieke Arabische parfums, met een vleugje luxe dat bij u past.<span class="sub2">Beperkte oplages, met zorg gemaakt.</span>',strip1:'Met de hand gemaakt, tot in het kleinste detail',strip2:'Hoogwaardige, authentieke ingrediënten',strip3:'Luxe verpakking, perfect als cadeau',collection:'Onze collectie',collectionSub:'Sierkaarsen en Arabische parfums — elk stuk gemaakt met liefde en oog voor detail',all:'Alles',candles:'Sierkaarsen',perfumes:'Arabische parfums',shippingTitle:'Bestellen, verzending & retour',shippingText:'Verzendkosten en de verwachte levertijd zie je vóór het betalen. Niet tevreden? Je kunt je bestelling binnen 14 dagen na ontvangst retourneren. Kaarsen moeten ongebruikt en onbeschadigd zijn; geopende verzegelde parfums kunnen om hygiënische redenen niet worden geretourneerd. De kosten voor retourzending zijn voor de klant. Wij betalen het aankoopbedrag binnen 14 dagen na ontvangst van de retour terug. Mousah Al Zaheri is een handelsnaam van De Rijnvlier.',confirmOrder:'Bestelling bevestigen',orderSub:'Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina',fullName:'Volledige naam',phone:'Telefoonnummer',quantity:'Aantal',address:'Bezorgadres',notes:'Extra opmerkingen (optioneel)',paymentNote:'Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).',cancel:'Annuleren',pay:'Doorgaan naar betalen',orderNow:'Nu bestellen',soldOut:'Uitverkocht',candle:'Sierkaars',perfume:'Arabisch parfum',empty:'Geen producten in deze categorie.',loading:'Producten worden geladen...',loadError:''+tr('loadError')+'',product:'Product',price:'Prijs'},
+    en:{tagline:'Handmade decorative candles and authentic Arabic perfumes, with a touch of luxury made for you.<span class="sub2">Limited editions, made with care.</span>',strip1:'Handmade down to the smallest detail',strip2:'High-quality, authentic ingredients',strip3:'Luxury packaging, perfect as a gift',collection:'Our collection',collectionSub:'Decorative candles and Arabic perfumes — every piece made with love and attention to detail',all:'All',candles:'Candles',perfumes:'Arabic perfumes',shippingTitle:'Ordering, shipping & returns',shippingText:'Shipping costs and expected delivery time are shown before payment. Not satisfied? You can return your order within 14 days of receipt. Candles must be unused and undamaged; opened sealed perfumes cannot be returned for hygiene reasons. Return shipping is at the customer’s expense. We refund the purchase amount within 14 days after receiving the return. Mousah Al Zaheri is a trade name of De Rijnvlier.',confirmOrder:'Confirm order',orderSub:'Enter your details and you will be taken straight to the secure payment page',fullName:'Full name',phone:'Phone number',quantity:'Quantity',address:'Delivery address',notes:'Extra notes (optional)',paymentNote:'Pay securely with iDEAL, credit card, Apple Pay or other methods (Mollie).',cancel:'Cancel',pay:'Continue to payment',orderNow:'Order now',soldOut:'Sold out',candle:'Decorative candle',perfume:'Arabic perfume',empty:'No products in this category.',loading:'Loading products...',loadError:'The products could not be loaded. Refresh the page or contact us.',product:'Product',price:'Price'},
+    ar:{tagline:'شموع زخرفية مصنوعة يدويًا وعطور عربية أصيلة، بلمسة فخامة تناسبك.<span class="sub2">إصدارات محدودة، مصنوعة بعناية.</span>',strip1:'مصنوعة يدويًا بأدق التفاصيل',strip2:'مكونات أصيلة عالية الجودة',strip3:'تغليف فاخر، مثالي كهدية',collection:'تشكيلتنا',collectionSub:'شموع زخرفية وعطور عربية — كل قطعة مصنوعة بحب واهتمام بالتفاصيل',all:'الكل',candles:'الشموع',perfumes:'العطور العربية',shippingTitle:'الطلب والشحن والاسترجاع',shippingText:'تظهر تكاليف الشحن ومدة التوصيل المتوقعة قبل الدفع. غير راضٍ؟ يمكنك إرجاع طلبك خلال 14 يومًا من الاستلام. يجب أن تكون الشموع غير مستخدمة وغير تالفة؛ العطور المختومة التي فُتحت لا يمكن إرجاعها لأسباب صحية. تكلفة شحن الإرجاع على العميل. نعيد مبلغ الشراء خلال 14 يومًا من استلام المرتجع. موسى الظاهري اسم تجاري لشركة De Rijnvlier.',confirmOrder:'تأكيد الطلب',orderSub:'املأ بياناتك وسيتم تحويلك مباشرة إلى صفحة الدفع الآمنة',fullName:'الاسم الكامل',phone:'رقم الهاتف',quantity:'الكمية',address:'عنوان التوصيل',notes:'ملاحظات إضافية (اختياري)',paymentNote:'ادفع بأمان عبر iDEAL أو بطاقة الائتمان أو Apple Pay أو طرق أخرى (Mollie).',cancel:'إلغاء',pay:'المتابعة للدفع',orderNow:'اطلب الآن',soldOut:'نفدت الكمية',candle:'شمعة زخرفية',perfume:'عطر عربي',empty:'لا توجد منتجات في هذه الفئة.',loading:'جاري تحميل المنتجات...',loadError:'تعذر تحميل المنتجات. حدّث الصفحة أو تواصل معنا.',product:'المنتج',price:'السعر'}
+  };
+  var PRODUCT_I18N = {
+    'astronaut-cream':{en:['Astronaut Candle – Cream','Playful handmade astronaut candle in cream. A fun gift for children, young people and space fans, and a striking decoration for a desk or bedroom. Handmade in the Netherlands, luxury packaged. Burn only on a heat-resistant surface.'],ar:['شمعة رائد فضاء – كريمي','شمعة رائد فضاء مرحة مصنوعة يدويًا باللون الكريمي. هدية جميلة للأطفال والشباب ومحبي الفضاء، وقطعة ديكور لافتة للمكتب أو غرفة النوم. مصنوعة يدويًا في هولندا بتغليف فاخر. تُحرق فقط على سطح مقاوم للحرارة.']},
+    'astronaut-red':{en:['Astronaut Candle – Red','Playful handmade astronaut candle in red. A fun gift for children, young people and space fans, and a striking decoration for a desk or bedroom. Handmade in the Netherlands, luxury packaged. Burn only on a heat-resistant surface.'],ar:['شمعة رائد فضاء – أحمر','شمعة رائد فضاء مرحة مصنوعة يدويًا باللون الأحمر. هدية جميلة للأطفال والشباب ومحبي الفضاء، وقطعة ديكور لافتة للمكتب أو غرفة النوم. مصنوعة يدويًا في هولندا بتغليف فاخر. تُحرق فقط على سطح مقاوم للحرارة.']},
+    'peony-red':{en:['Peony Candle – Red','Detailed handmade peony candle in red. Romantic as decoration and a beautiful gift that never wilts. Handmade in the Netherlands, luxury packaged.'],ar:['شمعة وردة بيوني – حمراء','شمعة بيوني مفصلة مصنوعة يدويًا باللون الأحمر. رومانسية كديكور وهدية جميلة لا تذبل. مصنوعة يدويًا في هولندا بتغليف فاخر.']},
+    'peony-turquoise':{en:['Peony Candle – Turquoise','Detailed handmade peony candle in turquoise. Fresh and elegant as decoration and a beautiful gift that never wilts. Handmade in the Netherlands, luxury packaged.'],ar:['شمعة وردة بيوني – تركوازي','شمعة بيوني مفصلة مصنوعة يدويًا باللون التركوازي. منعشة وأنيقة كديكور وهدية جميلة لا تذبل. مصنوعة يدويًا في هولندا بتغليف فاخر.']},
+    'pumpkin-set':{en:['Pumpkin Candles – Set of 2','Two handmade pumpkin candles in warm cream, large and small. Cosy for autumn and calm, natural table decoration. Handmade in the Netherlands, luxury packaged.'],ar:['شموع يقطين – طقم قطعتين','شمعتا يقطين مصنوعتان يدويًا بلون كريمي دافئ، كبيرة وصغيرة. دافئة للخريف وديكور طاولة طبيعي وهادئ. مصنوعة يدويًا في هولندا بتغليف فاخر.']},
+    'chrysanthemum':{en:['Chrysanthemum Candle – Ivory','Round handmade chrysanthemum candle with fine petals in ivory white. Elegant on a tray or coffee table and beautiful as a gift. Handmade in the Netherlands, luxury packaged.'],ar:['شمعة أقحوان – عاجي','شمعة أقحوان دائرية مصنوعة يدويًا ببتلات دقيقة باللون الأبيض العاجي. أنيقة على صينية أو طاولة قهوة وجميلة كهدية. مصنوعة يدويًا في هولندا بتغليف فاخر.']},
+    'party-hat':{en:['Party Hat Candle – Red','Small handmade party hat candle in red with a decorative edge. Cheerful for birthdays and festive tables. Handmade in the Netherlands, luxury packaged.'],ar:['شمعة قبعة حفلة – حمراء','شمعة قبعة حفلة صغيرة مصنوعة يدويًا باللون الأحمر بحافة مزخرفة. مبهجة لأعياد الميلاد وطاولات الاحتفال. مصنوعة يدويًا في هولندا بتغليف فاخر.']}
+  };
+  function tr(key){ return (I18N[currentLang] && I18N[currentLang][key]) || I18N.nl[key] || key; }
+  function productText(p){
+    var x = PRODUCT_I18N[p.id] && PRODUCT_I18N[p.id][currentLang];
+    return x ? {name:x[0], description:x[1]} : {name:p.name, description:p.description || ''};
+  }
+  function applyLang(lang){
+    currentLang = I18N[lang] ? lang : 'nl';
+    localStorage.setItem('mz-lang', currentLang);
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = tr(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-html]').forEach(function(el){ el.innerHTML = tr(el.getAttribute('data-i18n-html')); });
+    document.querySelectorAll('.lang-bar button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-lang') === currentLang); });
+    if(products.length) renderGrid();
+  }
+  document.querySelectorAll('.lang-bar button').forEach(function(b){ b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang')); }); });
+
   function money(n){ return '€' + Number(n).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function catLabel(c){ return c === 'perfume' ? 'Arabisch parfum' : 'Sierkaars'; }
+  function catLabel(c){ return c === 'perfume' ? tr('perfume') : tr('candle'); }
   function escapeHtml(s){ var d=document.createElement('div'); d.textContent = s==null?'':s; return d.innerHTML; }
   function placeholderSvg(label){
     var safe=(label||'').slice(0,2);
@@ -309,7 +346,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       settings = (s && s[0]) || {};
     }catch(err){
       console.error('load failed', err); products = [];
-      document.getElementById('grid').innerHTML = '<div class="empty-note" style="grid-column:1/-1;">De producten konden niet worden geladen. Vernieuw de pagina of neem contact met ons op.</div>';
+      document.getElementById('grid').innerHTML = '<div class="empty-note" style="grid-column:1/-1;">'+tr('loadError')+'</div>';
       renderFooter(); return;
     }
     renderGrid();
@@ -319,17 +356,17 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   function renderGrid(){
     var grid = document.getElementById('grid');
     var items = products.filter(function(p){ return currentFilter==='all' || p.category===currentFilter; });
-    if(items.length===0){ grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">Geen producten in deze categorie.</div>'; return; }
+    if(items.length===0){ grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">'+tr('empty')+'</div>'; return; }
     grid.innerHTML = items.map(function(p){
-      var img = p.image_url || placeholderSvg(p.name);
-      return '<div class="card"><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(p.name)+'"></div>'+
+      var img = p.image_url || placeholderSvg(p.name); var pt = productText(p);
+      return '<div class="card"><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(pt.name)+'"></div>'+
         '<div class="card-body"><div class="card-cat">'+catLabel(p.category)+'</div>'+
-        '<div class="card-title">'+escapeHtml(p.name)+'</div>'+
-        '<div class="card-desc">'+escapeHtml(p.description||'')+'</div>'+
+        '<div class="card-title">'+escapeHtml(pt.name)+'</div>'+
+        '<div class="card-desc">'+escapeHtml(pt.description)+'</div>'+
         '<div class="card-foot"><div class="price">'+money(p.price)+'</div>'+
         (p.stock != null && Number(p.stock) <= 0
-          ? '<button class="btn ghost small" disabled>Uitverkocht</button>'
-          : '<button class="btn primary small" data-order="'+p.id+'">Nu bestellen</button>')+
+          ? '<button class="btn ghost small" disabled>'+tr('soldOut')+'</button>'
+          : '<button class="btn primary small" data-order="'+p.id+'">'+tr('orderNow')+'</button>')+
         '</div>'+
         '</div></div>';
     }).join('');
@@ -363,7 +400,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     pendingProduct = products.find(function(p){ return String(p.id)===btn.getAttribute('data-order'); });
     if(!pendingProduct) return;
     document.getElementById('order-summary').innerHTML =
-      'Product: <b>'+escapeHtml(pendingProduct.name)+'</b> — Prijs: <b>'+money(pendingProduct.price)+'</b>';
+      tr('product')+': <b>'+escapeHtml(productText(pendingProduct).name)+'</b> — '+tr('price')+': <b>'+money(pendingProduct.price)+'</b>';
     var qtyInput = document.getElementById('of-qty');
     qtyInput.value = 1;
     if(pendingProduct.stock != null) qtyInput.max = Math.max(1, Number(pendingProduct.stock)); else qtyInput.removeAttribute('max');
@@ -450,7 +487,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     var list = document.getElementById('admin-product-list');
     if(products.length===0){ list.innerHTML = '<div class="empty-note">Nog geen producten.</div>'; return; }
     list.innerHTML = products.map(function(p){
-      var img = p.image_url || placeholderSvg(p.name);
+      var img = p.image_url || placeholderSvg(p.name); var pt = productText(p);
       return '<div class="prod-row"><img src="'+img+'" alt=""><div class="pinfo"><div class="n">'+escapeHtml(p.name)+'</div>'+
         '<div class="p">'+catLabel(p.category)+' · '+money(p.price)+'</div></div>'+
         '<div class="prod-actions"><button class="btn small" data-edit="'+p.id+'">Bewerken</button>'+
@@ -588,6 +625,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     }
   });
 
+  applyLang(currentLang);
   loadData();
 })();
 </script>
