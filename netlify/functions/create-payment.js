@@ -34,6 +34,12 @@ exports.handler = async function (event) {
     }
 
     const quantity = Math.max(1, parseInt(qty, 10) || 1);
+    if (product.stock != null && Number(product.stock) <= 0) {
+      return { statusCode: 409, body: JSON.stringify({ error: 'Dit product is uitverkocht.' }) };
+    }
+    if (product.stock != null && quantity > Number(product.stock)) {
+      return { statusCode: 409, body: JSON.stringify({ error: `Er zijn nog maar ${product.stock} stuks op voorraad.` }) };
+    }
     const total = (Number(product.price) * quantity).toFixed(2);
 
     const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
