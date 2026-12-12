@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mousah Al Zaheri — Sierkaarsen & Arabische parfums</title>
 <meta name="description" content="Handgemaakte sierkaarsen en authentieke Arabische parfums van Mousah Al Zaheri. Bestel online, veilig betalen via iDEAL, creditcard of Apple Pay.">
+<link rel="canonical" href="https://mousahalzaheri.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Mousah Al Zaheri — Sierkaarsen & Arabische parfums">
+<meta property="og:description" content="Handgemaakte sierkaarsen en authentieke Arabische parfums, met luxe verpakking. Bestel online in Nederland.">
+<meta property="og:url" content="https://mousahalzaheri.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
@@ -80,7 +86,7 @@
   .order-summary{background:#0f0d09;border:1px solid var(--line);padding:10px 12px;font-size:13px;color:var(--text-muted);margin-bottom:14px;}
   .order-summary b{color:var(--gold-light);}
   .payment-note{font-size:12.5px;color:var(--text-muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;white-space:pre-line;}
-  #admin-fab{position:fixed;bottom:20px;right:20px;z-index:50;background:var(--gold);color:#1a1207;border:none;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.5);}
+  #admin-fab{display:none;position:fixed;bottom:20px;right:20px;z-index:50;background:var(--gold);color:#1a1207;border:none;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.5);}
   .admin-panel{background:var(--bg-panel);border:1px solid var(--line);max-width:640px;width:100%;margin-top:24px;max-height:88vh;overflow-y:auto;}
   .admin-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg-panel);}
   .admin-head h3{margin:0;color:var(--gold-light);font-size:18px;}
@@ -144,6 +150,15 @@
       <button class="tab" data-filter="perfume">Arabische parfums</button>
     </div>
     <div id="grid" class="grid"><div class="empty-note">Producten worden geladen...</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Bestellen, verzending &amp; retour</h2>
+      <p>Verzendkosten en de verwachte levertijd zie je vóór het betalen. Niet tevreden? Neem binnen 14 dagen na ontvangst contact met ons op over retourneren; voor verzegelde parfums geldt na opening een uitzondering. Mousah Al Zaheri is een handelsnaam van De Rijnvlier.</p>
+    </div>
   </div>
 </section>
 
@@ -274,10 +289,16 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   }
 
   async function sbGet(path){
-    var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
-    });
-    return res.json();
+    var controller = new AbortController();
+    var timer = setTimeout(function(){ controller.abort(); }, 12000);
+    try{
+      var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+        signal: controller.signal
+      });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally { clearTimeout(timer); }
   }
 
   async function loadData(){
@@ -285,7 +306,11 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       products = await sbGet('products?select=*&order=created_at.desc');
       var s = await sbGet('settings?id=eq.1&select=*');
       settings = (s && s[0]) || {};
-    }catch(err){ console.error('load failed', err); products = []; }
+    }catch(err){
+      console.error('load failed', err); products = [];
+      document.getElementById('grid').innerHTML = '<div class="empty-note" style="grid-column:1/-1;">De producten konden niet worden geladen. Vernieuw de pagina of neem contact met ons op.</div>';
+      renderFooter(); return;
+    }
     renderGrid();
     renderFooter();
   }
@@ -374,7 +399,9 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
   /* ================= ADMIN ================= */
   var adminOverlay = document.getElementById('admin-overlay');
-  document.getElementById('admin-fab').addEventListener('click', function(){ adminOverlay.classList.add('show'); });
+  var adminFab = document.getElementById('admin-fab');
+  if(new URLSearchParams(window.location.search).get('beheer') === '1'){ adminFab.style.display = 'block'; }
+  adminFab.addEventListener('click', function(){ adminOverlay.classList.add('show'); });
   document.querySelectorAll('[data-close-admin]').forEach(function(b){
     b.addEventListener('click', function(){ adminOverlay.classList.remove('show'); });
   });
