@@ -21,6 +21,11 @@ exports.handler = async function (event) {
     const orderId = payment.metadata && payment.metadata.orderId;
 
     if (orderId) {
+      const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}&select=*`, {
+        headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
+      });
+      const orders = await orderRes.json();
+      const order = orders && orders[0];
       await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, {
         method: 'PATCH',
         headers: {
@@ -30,6 +35,20 @@ exports.handler = async function (event) {
         },
         body: JSON.stringify({ status: status })
       });
+      if (status === 'paid' && order && order.status !== 'paid' && order.product_id) {
+        const prodRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(order.product_id)}&select=stock`, {
+          headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
+        });
+        const prods = await prodRes.json();
+        const prod = prods && prods[0];
+        if (prod && prod.stock != null) {
+          await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(order.product_id)}`, {
+            method: 'PATCH',
+            headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stock: Math.max(0, Number(prod.stock) - Number(order.qty || 1)) })
+          });
+        }
+      }
     }
 
     return { statusCode: 200, body: 'ok' };
