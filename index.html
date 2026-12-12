@@ -331,7 +331,6 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
           ? '<button class="btn ghost small" disabled>Uitverkocht</button>'
           : '<button class="btn primary small" data-order="'+p.id+'">Nu bestellen</button>')+
         '</div>'+
-        (p.stock != null && Number(p.stock) > 0 && Number(p.stock) <= 5 ? '<div class="hint">Nog maar '+Number(p.stock)+' op voorraad</div>' : '')+
         '</div></div>';
     }).join('');
   }
