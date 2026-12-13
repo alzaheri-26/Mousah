@@ -24,6 +24,8 @@ exports.handler = async function (event) {
       return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
     }
     const STATIC_PRODUCTS = {
+      'gingerbread-cream': { id:'gingerbread-cream', name:'Peperkoekmannetje Kaars – Crème', price:7.99, stock:10 },
+      'gingerbread-red': { id:'gingerbread-red', name:'Peperkoekmannetje Kaars – Rood', price:7.99, stock:10 },
       'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:29.95, stock:10 },
       'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:27.95, stock:10 },
       'cadeauset-kleurrijk': { id:'cadeauset-kleurrijk', name:'Cadeauset Kleurrijk – 3 sierkaarsen', price:27.95, stock:10 },
