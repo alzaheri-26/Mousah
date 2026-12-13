@@ -13,9 +13,10 @@ exports.handler = async function (event) {
   try {
     const body = JSON.parse(event.body || '{}');
     const { name, phone, address, notes } = body;
+    const email = String(body.email || '').trim().toLowerCase();
     let items = Array.isArray(body.items) ? body.items : (body.productId ? [{productId: body.productId, qty: body.qty}] : []);
     items = items.filter(i => i && i.productId).slice(0, 20);
-    if (!items.length || !name || !phone || !address) {
+    if (!items.length || !name || !phone || !address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return { statusCode: 400, body: JSON.stringify({ error: 'Ontbrekende gegevens' }) };
     }
     const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` };
@@ -35,15 +36,24 @@ exports.handler = async function (event) {
     const orderRows = lines.map((l, idx) => ({
       product_id: l.product.id, product_name: l.product.name, price: l.product.price, qty: l.quantity,
       total: idx === 0 ? total : (Number(l.product.price) * l.quantity).toFixed(2),
-      customer_name: name, phone: phone, address: address,
-      notes: (notes || '') + (lines.length > 1 ? ` [Winkelwagen ${lines.length} producten, verzending €${shipping.toFixed(2)}]` : ''),
+      customer_name: name, customer_email: email, phone: phone, address: address,
+      notes: 'E-mail: ' + email + (notes ? ' | ' + notes : '') + (lines.length > 1 ? ` [Winkelwagen ${lines.length} producten, verzending €${shipping.toFixed(2)}]` : ''),
       status: 'open'
     }));
-    const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+    let orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
       method: 'POST', headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=representation' },
       body: JSON.stringify(orderRows)
     });
-    const orderData = await orderRes.json();
+    let orderData = await orderRes.json();
+    if (!orderRes.ok || !orderData || !orderData.length) {
+      // orders table may not have a customer_email column yet; email is also in notes.
+      const fallbackRows = orderRows.map(({ customer_email, ...rest }) => rest);
+      orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify(fallbackRows)
+      });
+      orderData = await orderRes.json();
+    }
     if (!orderData || !orderData.length) return { statusCode: 500, body: JSON.stringify({ error: 'Bestelling kon niet worden aangemaakt' }) };
     const order = orderData[0];
     const orderIds = orderData.map(o => o.id).join(',');
