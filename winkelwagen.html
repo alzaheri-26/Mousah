@@ -128,8 +128,6 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     ar:{cart:'سلة التسوق',continueShopping:'متابعة التسوق',clearCart:'إفراغ السلة',emptyCart:'سلتك فارغة.',remove:'حذف',soldOut:'نفدت الكمية',price:'السعر',shipping:'الشحن',free:'مجاني',total:'المجموع',freeFrom:'شحن مجاني من €35',confirmOrder:'تأكيد الطلب',orderSub:'املأ بياناتك وسيتم تحويلك مباشرة إلى صفحة الدفع الآمنة',fullName:'الاسم الكامل',email:'البريد الإلكتروني',phone:'رقم الهاتف',address:'عنوان التوصيل',notes:'ملاحظات إضافية (اختياري)',paymentNote:'ادفع بأمان عبر iDEAL أو بطاقة الائتمان أو Apple Pay أو طرق أخرى (Mollie).',pay:'المتابعة للدفع',busy:'جاري المعالجة...',error:'حدث خطأ: ',details:'البيانات',payment:'الدفع',trustPay:'دفع آمن',trustShip:'الشحن €4.95',trustReturn:'إرجاع خلال 14 يومًا',trustReturnSub:'غير مستخدم وغير تالف'}
   };
   var NAMES = {
-    'astronaut-cream':{en:'Astronaut Candle – Cream',ar:'شمعة رائد فضاء – كريمي'},
-    'astronaut-red':{en:'Astronaut Candle – Red',ar:'شمعة رائد فضاء – أحمر'},
     'peony-red':{en:'Peony Candle – Red',ar:'شمعة وردة بيوني – حمراء'},
     'peony-turquoise':{en:'Peony Candle – Turquoise',ar:'شمعة وردة بيوني – تركوازي'},
     'pumpkin-set':{en:'Pumpkin Candles – Set of 2',ar:'شموع يقطين – طقم قطعتين'},
@@ -141,8 +139,6 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   };
   var IMG = 'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/';
   var products = [
-    {id:'astronaut-cream',name:'Astronautkaars – Crème',price:14.95,image_url:IMG+'astronaut-cream-3d-v2.jpg',stock:3},
-    {id:'astronaut-red',name:'Astronautkaars – Rood',price:14.95,image_url:IMG+'astronaut-red-3d.jpg',stock:3},
     {id:'peony-red',name:'Pioenrooskaars – Rood',price:12.95,image_url:IMG+'peony-red-3d-v2.jpg',stock:3},
     {id:'peony-turquoise',name:'Pioenrooskaars – Turquoise',price:12.95,image_url:IMG+'peony-turquoise-3d.jpg',stock:3},
     {id:'pumpkin-set',name:'Pompoenkaarsen – Set van 2',price:14.95,image_url:IMG+'pumpkin-set-3d-v2.jpg',stock:3},
@@ -154,6 +150,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   ];
   var cart = {};
   try{ cart = JSON.parse(localStorage.getItem('mz-cart') || '{}') || {}; }catch(e){ cart = {}; }
+  delete cart['astronaut-cream']; delete cart['astronaut-red'];
 
   function tr(k){ return (I18N[currentLang] && I18N[currentLang][k]) || I18N.nl[k] || k; }
   function money(n){ return '€' + Number(n).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}); }
@@ -257,7 +254,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     .then(function(rows){
       if(!rows || !rows.length) return;
       var before=JSON.stringify(products.map(function(p){return [p.id,p.price,p.stock];}));
-      rows.forEach(function(row){
+      rows.forEach(function(row){ if(row.id==='astronaut-cream'||row.id==='astronaut-red') return;
         var p=products.find(function(x){ return String(x.id)===String(row.id); });
         if(p){ p.price=row.price; p.stock=row.stock; if(row.image_url) p.image_url=row.image_url; if(row.name) p.name=row.name; }
         else products.push(row);
