@@ -98,6 +98,12 @@ async function sendOrderEmail(orders, payment, paymentId, supabaseUrl, supabaseK
     }
   }
 
+  var giftImages = {
+    'cadeauset-bloemen':'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/peony-red-3d-v2.jpg',
+    'cadeauset-feest':'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/party-hat-3d-v2.jpg',
+    'cadeauset-astronaut':'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/astronaut-cream-3d-v2.jpg'
+  };
+  Object.keys(giftImages).forEach(function(pid){ if(!imageByProduct[pid]) imageByProduct[pid]=giftImages[pid]; });
   const esc = function (v) {
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
