@@ -19,6 +19,10 @@ exports.handler = async function (event) {
     if (!items.length || !name || !phone || !address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return { statusCode: 400, body: JSON.stringify({ error: 'Ontbrekende gegevens' }) };
     }
+    const REMOVED_PRODUCT_IDS = ['astronaut-cream', 'astronaut-red'];
+    if (items.some(i => REMOVED_PRODUCT_IDS.includes(i.productId))) {
+      return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
+    }
     const STATIC_PRODUCTS = {
       'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:29.95, stock:3 },
       'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:27.95, stock:3 },
