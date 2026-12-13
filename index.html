@@ -23,7 +23,7 @@
     font-family:'Cairo','Segoe UI',Tahoma,sans-serif;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
+  html,body{margin:0;padding:0;overflow-x:hidden;} html{scrollbar-gutter:stable;} body{overflow-x:clip;}
   body{background:var(--bg);color:var(--text);min-height:100vh;line-height:1.65;-webkit-font-smoothing:antialiased;}
   img{max-width:100%;display:block;}
   a{color:inherit;}
@@ -48,11 +48,11 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;}
   .card{background:var(--bg-card);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;}
   .card-img{aspect-ratio:1/1;background:#0f0d09;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line);}
-  .card-img img{width:100%;height:100%;object-fit:cover;}
+  .card-img img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;}
   .card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1;}
   .card-cat{font-size:11.5px;letter-spacing:.06em;color:var(--gold-dim);}
-  .card-title{font-size:16.5px;font-weight:700;color:var(--text);margin:0;}
-  .card-desc{font-size:13.5px;color:var(--text-muted);flex:1;}
+  .card-title{font-size:16.5px;font-weight:700;color:var(--text);margin:0;min-height:1.65em;}
+  .card-desc{font-size:13.5px;color:var(--text-muted);flex:1;min-height:4.95em;}
   .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:10px;}
   .price{font-size:16px;color:var(--gold-light);font-weight:700;}
   .btn{border:1px solid var(--gold-dim);background:transparent;color:var(--gold-light);padding:9px 16px;font-size:13.5px;font-weight:700;border-radius:2px;transition:background .2s,color .2s;white-space:nowrap;}
@@ -156,7 +156,7 @@
       <button class="tab" data-filter="candle" data-i18n="candles">Sierkaarsen</button>
       <button class="tab" data-filter="perfume" data-i18n="perfumes">Arabische parfums</button>
     </div>
-    <div id="grid" class="grid"><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/astronaut-cream-3d-v2.jpg" alt="Astronautkaars – Crème" loading="eager"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Astronautkaars – Crème</div><div class="card-desc">Speelse handgemaakte astronautkaars in crème. Leuk cadeau voor kinderen, jongeren en ruimtevaartfans.</div><div class="card-foot"><div class="price">€ 14,95</div><button class="btn primary small" data-order="astronaut-cream">In winkelwagen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/astronaut-red-3d.jpg" alt="Astronautkaars – Rood" loading="eager"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Astronautkaars – Rood</div><div class="card-desc">Speelse handgemaakte astronautkaars in rood. Leuk cadeau voor kinderen, jongeren en ruimtevaartfans.</div><div class="card-foot"><div class="price">€ 14,95</div><button class="btn primary small" data-order="astronaut-red">In winkelwagen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/peony-red-3d-v2.jpg" alt="Pioenrooskaars – Rood" loading="eager"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Pioenrooskaars – Rood</div><div class="card-desc">Gedetailleerde handgemaakte pioenrooskaars in rood. Romantisch als decoratie en mooi als cadeau.</div><div class="card-foot"><div class="price">€ 12,95</div><button class="btn primary small" data-order="peony-red">In winkelwagen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/peony-turquoise-3d.jpg" alt="Pioenrooskaars – Turquoise" loading="eager"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Pioenrooskaars – Turquoise</div><div class="card-desc">Gedetailleerde handgemaakte pioenrooskaars in turquoise. Fris en elegant als decoratie.</div><div class="card-foot"><div class="price">€ 12,95</div><button class="btn primary small" data-order="peony-turquoise">In winkelwagen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/pumpkin-set-3d-v2.jpg" alt="Pompoenkaarsen – Set van 2" loading="eager"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Pompoenkaarsen – Set van 2</div><div class="card-desc">Twee handgemaakte pompoenkaarsen in warme crèmekleur, groot en klein.</div><div class="card-foot"><div class="price">€ 14,95</div><button class="btn primary small" data-order="pumpkin-set">In winkelwagen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/chrysanthemum-3d-v3.jpg" alt="Chrysantkaars – Ivoorwit" loading="eager"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Chrysantkaars – Ivoorwit</div><div class="card-desc">Ronde handgemaakte chrysantkaars met fijne bloemblaadjes in ivoorwit.</div><div class="card-foot"><div class="price">€ 12,95</div><button class="btn primary small" data-order="chrysanthemum">In winkelwagen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/party-hat-3d-v2.jpg" alt="Feesthoedkaars – Rood" loading="eager"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Feesthoedkaars – Rood</div><div class="card-desc">Kleine handgemaakte feesthoedkaars in rood met decoratieve rand.</div><div class="card-foot"><div class="price">€ 9,95</div><button class="btn primary small" data-order="party-hat">In winkelwagen</button></div></div></div></div>
+    <div id="grid" class="grid"><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/astronaut-cream-3d-v2.jpg" alt="Astronautkaars – Crème" loading="eager" width="600" height="600" decoding="async"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Astronautkaars – Crème</div><div class="card-desc">Speelse handgemaakte astronautkaars in crème. Leuk cadeau voor kinderen, jongeren en ruimtevaartfans.</div><div class="card-foot"><div class="price">€ 14,95</div><button class="btn primary small" data-order="astronaut-cream">Nu bestellen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/astronaut-red-3d.jpg" alt="Astronautkaars – Rood" loading="eager" width="600" height="600" decoding="async"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Astronautkaars – Rood</div><div class="card-desc">Speelse handgemaakte astronautkaars in rood. Leuk cadeau voor kinderen, jongeren en ruimtevaartfans.</div><div class="card-foot"><div class="price">€ 14,95</div><button class="btn primary small" data-order="astronaut-red">Nu bestellen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/peony-red-3d-v2.jpg" alt="Pioenrooskaars – Rood" loading="eager" width="600" height="600" decoding="async"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Pioenrooskaars – Rood</div><div class="card-desc">Gedetailleerde handgemaakte pioenrooskaars in rood. Romantisch als decoratie en mooi als cadeau.</div><div class="card-foot"><div class="price">€ 12,95</div><button class="btn primary small" data-order="peony-red">Nu bestellen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/peony-turquoise-3d.jpg" alt="Pioenrooskaars – Turquoise" loading="eager" width="600" height="600" decoding="async"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Pioenrooskaars – Turquoise</div><div class="card-desc">Gedetailleerde handgemaakte pioenrooskaars in turquoise. Fris en elegant als decoratie.</div><div class="card-foot"><div class="price">€ 12,95</div><button class="btn primary small" data-order="peony-turquoise">Nu bestellen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/pumpkin-set-3d-v2.jpg" alt="Pompoenkaarsen – Set van 2" loading="eager" width="600" height="600" decoding="async"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Pompoenkaarsen – Set van 2</div><div class="card-desc">Twee handgemaakte pompoenkaarsen in warme crèmekleur, groot en klein.</div><div class="card-foot"><div class="price">€ 14,95</div><button class="btn primary small" data-order="pumpkin-set">Nu bestellen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/chrysanthemum-3d-v3.jpg" alt="Chrysantkaars – Ivoorwit" loading="eager" width="600" height="600" decoding="async"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Chrysantkaars – Ivoorwit</div><div class="card-desc">Ronde handgemaakte chrysantkaars met fijne bloemblaadjes in ivoorwit.</div><div class="card-foot"><div class="price">€ 12,95</div><button class="btn primary small" data-order="chrysanthemum">Nu bestellen</button></div></div></div><div class="card"><div class="card-img"><img src="https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/party-hat-3d-v2.jpg" alt="Feesthoedkaars – Rood" loading="eager" width="600" height="600" decoding="async"></div><div class="card-body"><div class="card-cat">Sierkaars</div><div class="card-title">Feesthoedkaars – Rood</div><div class="card-desc">Kleine handgemaakte feesthoedkaars in rood met decoratieve rand.</div><div class="card-foot"><div class="price">€ 9,95</div><button class="btn primary small" data-order="party-hat">Nu bestellen</button></div></div></div></div>
   </div>
 </section>
 
@@ -178,34 +178,7 @@
   </div>
 </footer>
 
-<button class="cart-fab" id="cart-fab">🛒 <span data-i18n="cart">Winkelwagen</span> (<span id="cart-count">0</span>)</button>
-<div class="overlay" id="cart-overlay"><div class="modal"><button class="close-x" data-close-cart>×</button><h3 data-i18n="cart">Winkelwagen</h3><div id="cart-lines"></div><div class="order-summary" id="cart-summary"></div><button class="btn primary block" id="cart-checkout" data-i18n="checkout">Afrekenen</button><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-close-cart data-i18n="continueShopping">Verder winkelen</button><button class="btn ghost block" id="cart-clear" data-i18n="clearCart">Winkelwagen leegmaken</button></div></div></div>
-<!-- ===================== ORDER MODAL ===================== -->
-<div class="overlay" id="order-overlay">
-  <div class="modal">
-    <button class="close-x" data-close-order>×</button>
-    <h3 data-i18n="confirmOrder">Bestelling bevestigen</h3>
-    <p class="sub" data-i18n="orderSub">Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina</p>
-    <div class="order-summary" id="order-summary"></div>
-    <form id="order-form">
-      <div class="field"><label data-i18n="fullName">Volledige naam</label><input type="text" id="of-name" required></div>
-      <div class="field"><label data-i18n="email">E-mailadres</label><input type="email" id="of-email" required placeholder="naam@voorbeeld.nl" autocomplete="email"></div>
-      <div class="row2">
-        <div class="field"><label data-i18n="phone">Telefoonnummer</label><input type="tel" id="of-phone" required placeholder="06xxxxxxxx"></div>
-        <div class="field"><label data-i18n="quantity">Aantal</label><input type="number" id="of-qty" min="1" value="1" required></div>
-      </div>
-      <div class="field"><label data-i18n="address">Bezorgadres</label><input type="text" id="of-address" required></div>
-      <div class="field"><label data-i18n="notes">Extra opmerkingen (optioneel)</label><textarea id="of-notes" placeholder="Bijv.: gewenste kleur, geurvoorkeur..."></textarea></div>
-      <div class="payment-note" data-i18n="paymentNote">Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).</div>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost block" data-close-order data-i18n="cancel">Annuleren</button>
-        <button type="submit" class="btn primary block" id="order-submit-btn" data-i18n="pay">Doorgaan naar betalen</button>
-      </div>
-      <div class="status-msg" id="order-status"></div>
-    </form>
-  </div>
-</div>
-
+<a class="cart-fab" id="cart-fab" href="winkelwagen.html" style="text-decoration:none">🛒 <span data-i18n="cart">Winkelwagen</span> (<span id="cart-count">0</span>)</a>
 <!-- ===================== ADMIN ===================== -->
 <button id="admin-fab">⚙ Beheer</button>
 
@@ -363,7 +336,13 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         sbGet('products?select=*&order=created_at.desc'),
         sbGet('settings?id=eq.1&select=*')
       ]);
-      if(results[0] && results[0].length) products = results[0];
+      if(results[0] && results[0].length){
+        var order = {}; FALLBACK_PRODUCTS.forEach(function(p,i){ order[p.id]=i; });
+        products = results[0].slice().sort(function(a,b){
+          var ia = (a.id in order)?order[a.id]:999, ib = (b.id in order)?order[b.id]:999;
+          return ia-ib;
+        });
+      }
       settings = (results[1] && results[1][0]) || {};
     }catch(err){
       console.error('load failed, showing catalogue', err);
@@ -372,13 +351,17 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     renderFooter();
   }
 
+  var lastGridSig = null;
   function renderGrid(){
     var grid = document.getElementById('grid');
     var items = products.filter(function(p){ return currentFilter==='all' || p.category===currentFilter; });
+    var sig = currentLang+'|'+currentFilter+'|'+items.map(function(p){ var pt=productText(p); return [p.id,p.price,(p.stock!=null&&Number(p.stock)<=0)?0:1,p.image_url||'',pt.name,pt.description].join(':'); }).join('|');
+    if(sig === lastGridSig) return;
+    lastGridSig = sig;
     if(items.length===0){ grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">'+tr('empty')+'</div>'; return; }
     grid.innerHTML = items.map(function(p){
       var img = p.image_url || placeholderSvg(p.name); var pt = productText(p);
-      return '<div class="card"><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(pt.name)+'"></div>'+
+      return '<div class="card"><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(pt.name)+'" width="600" height="600" decoding="async"></div>'+
         '<div class="card-body"><div class="card-cat">'+catLabel(p.category)+'</div>'+
         '<div class="card-title">'+escapeHtml(pt.name)+'</div>'+
         '<div class="card-desc">'+escapeHtml(pt.description)+'</div>'+
@@ -411,94 +394,27 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     });
   });
 
-  /* ---- order modal ---- */
-
+  /* ---- cart (persisted, separate winkelwagen.html page) ---- */
   var cart = {};
-  function cartItems(){ return Object.keys(cart).map(function(id){ var p=products.find(function(x){return String(x.id)===id;}); return p?{p:p,qty:cart[id]}:null; }).filter(Boolean); }
-  function cartTotals(){ var items=cartItems(); var sub=items.reduce(function(s,i){return s+Number(i.p.price)*i.qty;},0); var ship=items.length?(sub>=35?0:4.95):0; return {items:items,sub:sub,ship:ship,total:sub+ship,count:items.reduce(function(s,i){return s+i.qty;},0)}; }
-  function renderCart(){
-    var c=cartTotals(); document.getElementById('cart-count').textContent=c.count;
-    document.getElementById('cart-lines').innerHTML=c.items.length?c.items.map(function(i){
-      return '<div class="cart-line"><div><b>'+escapeHtml(productText(i.p).name)+'</b><br>'+money(i.p.price)+'</div><div class="cart-qty"><button data-cart-dec="'+i.p.id+'">−</button> '+i.qty+' <button data-cart-inc="'+i.p.id+'">+</button></div><b>'+money(i.p.price*i.qty)+'</b></div>';
-    }).join(''):'<p>'+tr('emptyCart')+'</p>';
-    document.getElementById('cart-summary').innerHTML=tr('price')+': <b>'+money(c.sub)+'</b> · '+tr('shipping')+': <b>'+(c.ship===0&&c.items.length?tr('free'):money(c.ship))+'</b> · '+tr('total')+': <b>'+money(c.total)+'</b><br>'+tr('freeFrom');
-    document.getElementById('cart-checkout').disabled=!c.items.length;
+  try{ cart = JSON.parse(localStorage.getItem('mz-cart') || '{}') || {}; }catch(e){ cart = {}; }
+  function saveCart(){ try{ localStorage.setItem('mz-cart', JSON.stringify(cart)); }catch(e){} updateCartCount(); }
+  function updateCartCount(){
+    var n = Object.keys(cart).reduce(function(s,id){ return s + (Number(cart[id])||0); }, 0);
+    var el = document.getElementById('cart-count'); if(el) el.textContent = n;
   }
-  document.getElementById('cart-fab').addEventListener('click',function(){renderCart();document.getElementById('cart-overlay').classList.add('show');});
-  document.querySelectorAll('[data-close-cart]').forEach(function(b){b.addEventListener('click',function(){document.getElementById('cart-overlay').classList.remove('show');});});
-  document.getElementById('cart-lines').addEventListener('click',function(e){
-    var inc=e.target.closest('[data-cart-inc]'), dec=e.target.closest('[data-cart-dec]');
-    if(inc){var id=inc.getAttribute('data-cart-inc');var p=products.find(function(x){return String(x.id)===id;});if(!p||p.stock==null||cart[id]<Number(p.stock))cart[id]++;}
-    if(dec){var id2=dec.getAttribute('data-cart-dec');cart[id2]--;if(cart[id2]<=0)delete cart[id2];}
-    renderCart();
-  });
-  document.getElementById('cart-lines').addEventListener('click',function(e){var r=e.target.closest('[data-cart-remove]');if(r){delete cart[r.getAttribute('data-cart-remove')];renderCart();}});
-  document.getElementById('cart-clear').addEventListener('click',function(){cart={};renderCart();});
-  document.getElementById('cart-checkout').addEventListener('click',function(){
-    document.getElementById('cart-overlay').classList.remove('show');
-    var c=cartTotals();
-    document.getElementById('order-summary').innerHTML=c.items.map(function(i){return escapeHtml(productText(i.p).name)+' × '+i.qty+' — <b>'+money(i.p.price*i.qty)+'</b>';}).join('<br>')+'<br>'+tr('shipping')+': <b>'+(c.ship===0?tr('free'):money(c.ship))+'</b> · '+tr('total')+': <b>'+money(c.total)+'</b>';
-    document.getElementById('of-qty').closest('.field').style.display='none';
-    orderOverlay.classList.add('show');
-  });
-
-  function updateOrderSummary(){
-    if(!pendingProduct) return;
-    var qty = Math.max(1, parseInt(document.getElementById('of-qty').value,10)||1);
-    var subtotal = Number(pendingProduct.price)*qty;
-    var shipping = subtotal >= 35 ? 0 : 4.95;
-    document.getElementById('order-summary').innerHTML =
-      tr('product')+': <b>'+escapeHtml(productText(pendingProduct).name)+'</b><br>'+
-      tr('price')+': <b>'+money(subtotal)+'</b> · '+tr('shipping')+': <b>'+(shipping===0?tr('free'):money(shipping))+'</b> · '+tr('total')+': <b>'+money(subtotal+shipping)+'</b><br>'+tr('freeFrom');
-  }
-  document.getElementById('of-qty').addEventListener('input', updateOrderSummary);
-
-  var orderOverlay = document.getElementById('order-overlay');
   document.getElementById('grid').addEventListener('click', function(e){
     var btn = e.target.closest('[data-order]');
     if(!btn) return;
-    pendingProduct = products.find(function(p){ return String(p.id)===btn.getAttribute('data-order'); });
-    if(!pendingProduct) return;
-    if(pendingProduct.stock != null && Number(pendingProduct.stock) <= 0) return;
-    var cur = cart[pendingProduct.id] || 0;
-    if(pendingProduct.stock != null && cur >= Number(pendingProduct.stock)) return;
-    cart[pendingProduct.id] = cur + 1;
-    renderCart();
-    document.getElementById('cart-overlay').classList.add('show');
+    var p = products.find(function(x){ return String(x.id)===btn.getAttribute('data-order'); });
+    if(!p) return;
+    if(p.stock != null && Number(p.stock) <= 0) return;
+    var cur = cart[p.id] || 0;
+    if(p.stock != null && cur >= Number(p.stock)) { window.location.href = 'winkelwagen.html'; return; }
+    cart[p.id] = cur + 1;
+    saveCart();
+    window.location.href = 'winkelwagen.html';
   });
-  document.querySelectorAll('[data-close-order]').forEach(function(b){
-    b.addEventListener('click', function(){ orderOverlay.classList.remove('show'); });
-  });
-
-  document.getElementById('order-form').addEventListener('submit', async function(e){
-    e.preventDefault();
-    var btn = document.getElementById('order-submit-btn');
-    var statusEl = document.getElementById('order-status');
-    btn.disabled = true; btn.textContent = 'Bezig...';
-    try{
-      var res = await fetch('/.netlify/functions/create-payment', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({
-          items: cartItems().map(function(i){return {productId:i.p.id, qty:i.qty};}),
-          name: document.getElementById('of-name').value.trim(),
-          email: document.getElementById('of-email').value.trim(),
-          phone: document.getElementById('of-phone').value.trim(),
-          address: document.getElementById('of-address').value.trim(),
-          notes: document.getElementById('of-notes').value.trim()
-        })
-      });
-      var data = await res.json();
-      if(!res.ok || !data.checkoutUrl){
-        throw new Error((data && data.error) || 'Onbekende fout');
-      }
-      window.location.href = data.checkoutUrl;
-    }catch(err){
-      statusEl.textContent = 'Er ging iets mis: ' + err.message;
-      statusEl.className = 'status-msg show err';
-      btn.disabled = false; btn.textContent = 'Doorgaan naar betalen';
-    }
-  });
+  updateCartCount();
 
   /* ================= ADMIN ================= */
   var adminOverlay = document.getElementById('admin-overlay');
