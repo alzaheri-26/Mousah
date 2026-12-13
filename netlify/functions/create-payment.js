@@ -24,9 +24,10 @@ exports.handler = async function (event) {
       return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
     }
     const STATIC_PRODUCTS = {
-      'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:29.95, stock:3 },
-      'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:27.95, stock:3 },
-      'cadeauset-kleurrijk': { id:'cadeauset-kleurrijk', name:'Cadeauset Kleurrijk – 3 sierkaarsen', price:27.95, stock:3 }
+      'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:29.95, stock:10 },
+      'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:27.95, stock:10 },
+      'cadeauset-kleurrijk': { id:'cadeauset-kleurrijk', name:'Cadeauset Kleurrijk – 3 sierkaarsen', price:27.95, stock:10 },
+      'cadeauset-compleet': { id:'cadeauset-compleet', name:'Compleet Cadeauset – 8 sierkaarsen op wastray', price:49.95, stock:10 }
     };
     const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` };
     let subtotal = 0; const lines = [];
