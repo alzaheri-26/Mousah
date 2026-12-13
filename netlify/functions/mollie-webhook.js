@@ -71,13 +71,13 @@ exports.handler = async function (event) {
 };
 
 async function sendOrderEmail(orders, payment, paymentId) {
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
-    console.log('RESEND_API_KEY not set; skipping order email');
+    console.log('BREVO_API_KEY not set; skipping order email');
     return;
   }
   const to = process.env.ORDER_NOTIFY_EMAIL || 'derijnvlier@outlook.com';
-  const from = process.env.ORDER_FROM_EMAIL || 'onboarding@resend.dev';
+  const from = process.env.ORDER_FROM_EMAIL || 'derijnvlier@outlook.com';
   const first = orders[0] || {};
   const totalPaid = payment && payment.amount && payment.amount.value
     ? payment.amount.value
@@ -101,17 +101,17 @@ async function sendOrderEmail(orders, payment, paymentId) {
     'Mollie betaling: ' + paymentId,
     'Bestelnummer(s): ' + orders.map(function (o) { return o.id; }).join(', ')
   ].filter(function (l) { return l !== null; }).join('\n');
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    headers: { 'api-key': apiKey, 'Content-Type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({
-      from: 'Mousah Al Zaheri <' + from + '>',
-      to: [to],
+      sender: { email: from, name: 'Mousah Al Zaheri' },
+      to: [{ email: to }],
       subject: 'Nieuwe bestelling - Mousah Al Zaheri',
-      text: text
+      textContent: text
     })
   });
   if (!res.ok) {
-    console.error('Resend error', res.status, await res.text());
+    console.error('Brevo error', res.status, await res.text());
   }
 }
