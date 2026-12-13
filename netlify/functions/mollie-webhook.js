@@ -21,6 +21,7 @@ exports.handler = async function (event) {
     const orderIds = payment.metadata && (payment.metadata.orderIds || payment.metadata.orderId);
     const orderIdList = orderIds ? String(orderIds).split(',') : [];
 
+    const newlyPaidOrders = [];
     for (const orderId of orderIdList) {
       const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}&select=*`, {
         headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
@@ -36,6 +37,7 @@ exports.handler = async function (event) {
         },
         body: JSON.stringify({ status: status })
       });
+      if (status === 'paid' && order && order.status !== 'paid') newlyPaidOrders.push(order);
       if (status === 'paid' && order && order.status !== 'paid' && order.product_id) {
         const prodRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(order.product_id)}&select=stock`, {
           headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
@@ -52,9 +54,64 @@ exports.handler = async function (event) {
       }
     }
 
+
+    if (status === 'paid' && newlyPaidOrders.length) {
+      try {
+        await sendOrderEmail(newlyPaidOrders, payment, paymentId);
+      } catch (mailErr) {
+        console.error('Order email failed', mailErr);
+      }
+    }
+
     return { statusCode: 200, body: 'ok' };
   } catch (err) {
     console.error(err);
     return { statusCode: 500, body: 'error' };
   }
 };
+
+async function sendOrderEmail(orders, payment, paymentId) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.log('RESEND_API_KEY not set; skipping order email');
+    return;
+  }
+  const to = process.env.ORDER_NOTIFY_EMAIL || 'derijnvlier@outlook.com';
+  const from = process.env.ORDER_FROM_EMAIL || 'onboarding@resend.dev';
+  const first = orders[0] || {};
+  const totalPaid = payment && payment.amount && payment.amount.value
+    ? payment.amount.value
+    : first.total;
+  const lines = orders.map(function (o) {
+    return '- ' + (o.product_name || o.product_id || 'Product') + ' x' + (o.qty || 1) +
+      (o.price != null ? ' (EUR ' + Number(o.price).toFixed(2) + ' per stuk)' : '');
+  }).join('\n');
+  const text = [
+    'Er is een nieuwe bestelling betaald op mousahalzaheri.com.',
+    '',
+    'Producten:',
+    lines,
+    '',
+    'Klant: ' + (first.customer_name || '-'),
+    'Adres: ' + (first.address || '-'),
+    'Telefoon: ' + (first.phone || '-'),
+    first.notes ? 'Opmerkingen: ' + first.notes : null,
+    '',
+    'Totaal betaald: EUR ' + (totalPaid != null ? Number(totalPaid).toFixed(2) : '-'),
+    'Mollie betaling: ' + paymentId,
+    'Bestelnummer(s): ' + orders.map(function (o) { return o.id; }).join(', ')
+  ].filter(function (l) { return l !== null; }).join('\n');
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'Mousah Al Zaheri <' + from + '>',
+      to: [to],
+      subject: 'Nieuwe bestelling - Mousah Al Zaheri',
+      text: text
+    })
+  });
+  if (!res.ok) {
+    console.error('Resend error', res.status, await res.text());
+  }
+}
