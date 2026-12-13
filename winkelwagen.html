@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="nl" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winkelwagen — Mousah Al Zaheri</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0906;--bg-panel:#15120c;--bg-card:#1a1610;--gold:#c9974a;--gold-light:#e9cd94;--gold-dim:#8a6c3a;--text:#f2ead9;--text-muted:#b3a68c;--line:#3a2f1e;--danger:#c0554a;--ok:#5c8a5c;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  html{scrollbar-gutter:stable;}
+  body{background:var(--bg);color:var(--text);min-height:100vh;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip;}
+  img{max-width:100%;display:block;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 64px;}
+  .lang-bar{position:fixed;top:14px;inset-inline-end:14px;z-index:60;display:flex;gap:6px;background:rgba(11,9,6,.88);border:1px solid var(--line);border-radius:999px;padding:5px;}
+  .lang-bar button{background:transparent;color:var(--text-muted);border:none;border-radius:999px;padding:6px 11px;font-weight:700;cursor:pointer;font-size:13px;}
+  .lang-bar button.active{background:var(--gold);color:#1a1207;}
+  header{padding:44px 0 28px;text-align:center;border-bottom:1px solid var(--line);margin-bottom:32px;}
+  .brand{font-family:'Playfair Display',Georgia,serif;font-size:clamp(24px,4vw,34px);color:var(--gold-light);margin:0;}
+  h1{font-size:22px;color:var(--gold-light);margin:14px 0 0;}
+  .back{display:inline-block;margin-top:12px;color:var(--text-muted);font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 16px;}
+  .back:hover{border-color:var(--gold);color:var(--gold-light);}
+  .panel{background:var(--bg-panel);border:1px solid var(--line);padding:22px 20px;margin-bottom:22px;}
+  .cart-line{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);}
+  .cart-line:last-child{border-bottom:none;}
+  .cart-line img{width:72px;height:72px;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);background:#0f0d09;flex-shrink:0;}
+  .cart-line .info{flex:1;min-width:0;}
+  .cart-line .name{font-weight:700;font-size:15px;}
+  .cart-line .unit{color:var(--text-muted);font-size:13px;}
+  .cart-qty{display:flex;align-items:center;gap:8px;}
+  .cart-qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;font-size:16px;line-height:1;}
+  .line-total{font-weight:700;color:var(--gold-light);min-width:70px;text-align:end;}
+  .remove{background:none;border:none;color:var(--text-muted);font-size:12.5px;text-decoration:underline;padding:0;margin-top:4px;cursor:pointer;}
+  .soldout{color:var(--danger);font-weight:700;font-size:13px;}
+  .summary{font-size:14.5px;color:var(--text-muted);}
+  .summary .row{display:flex;justify-content:space-between;padding:5px 0;}
+  .summary .grand{border-top:1px dashed var(--line);margin-top:8px;padding-top:12px;font-size:17px;color:var(--text);}
+  .summary b{color:var(--gold-light);}
+  .free-note{font-size:12.5px;color:var(--gold);margin-top:6px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;color:var(--text-muted);margin-bottom:6px;}
+  .field input,.field textarea{width:100%;background:#0f0d09;border:1px solid var(--line);color:var(--text);padding:11px 12px;font-size:14px;border-radius:2px;font-family:inherit;}
+  .field input:focus,.field textarea:focus{outline:1px solid var(--gold);border-color:var(--gold);}
+  .field textarea{resize:vertical;min-height:64px;}
+  .btn{border:1px solid var(--gold-dim);background:transparent;color:var(--gold-light);padding:12px 16px;font-size:14.5px;font-weight:700;border-radius:2px;transition:background .2s,color .2s;}
+  .btn.primary{background:var(--gold);color:#1a1207;}
+  .btn.primary:hover{background:var(--gold-light);}
+  .btn.ghost{border-color:var(--line);color:var(--text-muted);}
+  .btn.block{width:100%;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .payment-note{font-size:12.5px;color:var(--text-muted);border-top:1px dashed var(--line);padding-top:10px;margin:14px 0;}
+  .status-msg{font-size:13px;padding:10px 12px;border-radius:2px;margin-top:10px;display:none;}
+  .status-msg.show{display:block;}
+  .status-msg.err{background:rgba(192,85,74,.15);color:#e3a49d;border:1px solid var(--danger);}
+  .empty-note{text-align:center;color:var(--text-muted);border:1px dashed var(--line);padding:36px 20px;font-size:14.5px;}
+  footer{text-align:center;color:var(--text-muted);font-size:13px;padding:10px 0 30px;}
+  .steps{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0 4px;font-size:13.5px;}
+  .step{display:flex;align-items:center;gap:7px;color:var(--text-muted);}
+  .step .num{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;}
+  .step.active{color:var(--gold-light);font-weight:700;}
+  .step.active .num{background:var(--gold);color:#1a1207;border-color:var(--gold);}
+  .step-sep{color:var(--gold-dim);}
+  .trust{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;padding:16px 10px;border:1px solid var(--line);background:var(--bg-panel);margin-bottom:22px;font-size:13px;color:var(--text-muted);text-align:center;}
+  .trust b{color:var(--gold-light);display:block;font-size:13.5px;}
+  @media (max-width:520px){.cart-line{flex-wrap:wrap;}.line-total{min-width:0;}.trust{gap:16px;}}
+</style>
+</head>
+<body>
+<div class="lang-bar" aria-label="Language"><button data-lang="nl">NL</button><button data-lang="en">EN</button><button data-lang="ar">العربية</button></div>
+<div class="wrap">
+  <header>
+    <p class="brand">Mousah Al Zaheri</p>
+    <h1 data-i18n="cart">Winkelwagen</h1>
+    <a class="back" href="index.html" data-i18n="continueShopping">Verder winkelen</a>
+    <div class="steps">
+      <span class="step active"><span class="num">1</span><span data-i18n="cart">Winkelwagen</span></span>
+      <span class="step-sep">›</span>
+      <span class="step active"><span class="num">2</span><span data-i18n="details">Gegevens</span></span>
+      <span class="step-sep">›</span>
+      <span class="step"><span class="num">3</span><span data-i18n="payment">Betalen</span></span>
+    </div>
+  </header>
+  <div class="trust">
+    <div><b data-i18n="trustPay">Veilig betalen</b><span>iDEAL · Mollie</span></div>
+    <div><b data-i18n="trustShip">Verzending € 4,95</b><span data-i18n="freeFrom">Gratis verzending vanaf € 35</span></div>
+    <div><b data-i18n="trustReturn">14 dagen retour</b><span data-i18n="trustReturnSub">Ongebruikt &amp; onbeschadigd</span></div>
+  </div>
+
+  <div class="panel" id="cart-panel">
+    <div id="cart-lines"></div>
+    <div class="summary" id="cart-summary" style="margin-top:16px"></div>
+    <button class="btn ghost block" id="cart-clear" data-i18n="clearCart" style="margin-top:16px">Winkelwagen leegmaken</button>
+  </div>
+
+  <div class="panel" id="checkout-panel">
+    <h2 style="margin:0 0 4px;color:var(--gold-light);font-size:18px" data-i18n="confirmOrder">Bestelling bevestigen</h2>
+    <p style="color:var(--text-muted);font-size:13px;margin:0 0 18px" data-i18n="orderSub">Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina</p>
+    <form id="order-form">
+      <div class="field"><label data-i18n="fullName">Volledige naam</label><input type="text" id="of-name" required autocomplete="name"></div>
+      <div class="field"><label data-i18n="email">E-mailadres</label><input type="email" id="of-email" required placeholder="naam@voorbeeld.nl" autocomplete="email"></div>
+      <div class="field"><label data-i18n="phone">Telefoonnummer</label><input type="tel" id="of-phone" required placeholder="06xxxxxxxx" autocomplete="tel"></div>
+      <div class="field"><label data-i18n="address">Bezorgadres</label><input type="text" id="of-address" required autocomplete="street-address"></div>
+      <div class="field"><label data-i18n="notes">Extra opmerkingen (optioneel)</label><textarea id="of-notes"></textarea></div>
+      <div class="payment-note" data-i18n="paymentNote">Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).</div>
+      <button type="submit" class="btn primary block" id="order-submit-btn" data-i18n="pay">Doorgaan naar betalen</button>
+      <div class="status-msg" id="order-status"></div>
+    </form>
+  </div>
+
+  <footer>Mousah Al Zaheri — <a href="mailto:derijnvlier@outlook.com" style="color:var(--gold-light)">derijnvlier@outlook.com</a></footer>
+</div>
+
+<script>
+const SUPABASE_URL = "https://lnzckfohmfifcjecmnvy.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxuemNrZm9obWZpZmNqZWNtbnZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMjI4NjksImV4cCI6MjEwNTU5ODg2OX0.OfIxaKt2YrWKcdsjR8tTXcVP8-1ddtSuhlE63dyjesU";
+(function(){
+  "use strict";
+  var currentLang = localStorage.getItem('mz-lang') || 'nl';
+  var I18N = {
+    nl:{cart:'Winkelwagen',continueShopping:'Verder winkelen',clearCart:'Winkelwagen leegmaken',emptyCart:'Uw winkelwagen is leeg.',remove:'Verwijderen',soldOut:'Uitverkocht',price:'Prijs',shipping:'Verzending',free:'Gratis',total:'Totaal',freeFrom:'Gratis verzending vanaf € 35',confirmOrder:'Bestelling bevestigen',orderSub:'Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina',fullName:'Volledige naam',email:'E-mailadres',phone:'Telefoonnummer',address:'Bezorgadres',notes:'Extra opmerkingen (optioneel)',paymentNote:'Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).',pay:'Doorgaan naar betalen',busy:'Bezig...',error:'Er ging iets mis: ',details:'Gegevens',payment:'Betalen',trustPay:'Veilig betalen',trustShip:'Verzending € 4,95',trustReturn:'14 dagen retour',trustReturnSub:'Ongebruikt & onbeschadigd'},
+    en:{cart:'Cart',continueShopping:'Continue shopping',clearCart:'Clear cart',emptyCart:'Your cart is empty.',remove:'Remove',soldOut:'Sold out',price:'Price',shipping:'Shipping',free:'Free',total:'Total',freeFrom:'Free shipping from €35',confirmOrder:'Confirm order',orderSub:'Enter your details and you will be taken straight to the secure payment page',fullName:'Full name',email:'Email address',phone:'Phone number',address:'Delivery address',notes:'Extra notes (optional)',paymentNote:'Pay securely with iDEAL, credit card, Apple Pay or other methods (Mollie).',pay:'Continue to payment',busy:'Please wait...',error:'Something went wrong: ',details:'Details',payment:'Payment',trustPay:'Secure payment',trustShip:'Shipping €4.95',trustReturn:'14-day returns',trustReturnSub:'Unused & undamaged'},
+    ar:{cart:'سلة التسوق',continueShopping:'متابعة التسوق',clearCart:'إفراغ السلة',emptyCart:'سلتك فارغة.',remove:'حذف',soldOut:'نفدت الكمية',price:'السعر',shipping:'الشحن',free:'مجاني',total:'المجموع',freeFrom:'شحن مجاني من €35',confirmOrder:'تأكيد الطلب',orderSub:'املأ بياناتك وسيتم تحويلك مباشرة إلى صفحة الدفع الآمنة',fullName:'الاسم الكامل',email:'البريد الإلكتروني',phone:'رقم الهاتف',address:'عنوان التوصيل',notes:'ملاحظات إضافية (اختياري)',paymentNote:'ادفع بأمان عبر iDEAL أو بطاقة الائتمان أو Apple Pay أو طرق أخرى (Mollie).',pay:'المتابعة للدفع',busy:'جاري المعالجة...',error:'حدث خطأ: ',details:'البيانات',payment:'الدفع',trustPay:'دفع آمن',trustShip:'الشحن €4.95',trustReturn:'إرجاع خلال 14 يومًا',trustReturnSub:'غير مستخدم وغير تالف'}
+  };
+  var NAMES = {
+    'astronaut-cream':{en:'Astronaut Candle – Cream',ar:'شمعة رائد فضاء – كريمي'},
+    'astronaut-red':{en:'Astronaut Candle – Red',ar:'شمعة رائد فضاء – أحمر'},
+    'peony-red':{en:'Peony Candle – Red',ar:'شمعة وردة بيوني – حمراء'},
+    'peony-turquoise':{en:'Peony Candle – Turquoise',ar:'شمعة وردة بيوني – تركوازي'},
+    'pumpkin-set':{en:'Pumpkin Candles – Set of 2',ar:'شموع يقطين – طقم قطعتين'},
+    'chrysanthemum':{en:'Chrysanthemum Candle – Ivory',ar:'شمعة أقحوان – عاجي'},
+    'party-hat':{en:'Party Hat Candle – Red',ar:'شمعة قبعة حفلة – حمراء'}
+  };
+  var IMG = 'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/';
+  var products = [
+    {id:'astronaut-cream',name:'Astronautkaars – Crème',price:14.95,image_url:IMG+'astronaut-cream-3d-v2.jpg',stock:3},
+    {id:'astronaut-red',name:'Astronautkaars – Rood',price:14.95,image_url:IMG+'astronaut-red-3d.jpg',stock:3},
+    {id:'peony-red',name:'Pioenrooskaars – Rood',price:12.95,image_url:IMG+'peony-red-3d-v2.jpg',stock:3},
+    {id:'peony-turquoise',name:'Pioenrooskaars – Turquoise',price:12.95,image_url:IMG+'peony-turquoise-3d.jpg',stock:3},
+    {id:'pumpkin-set',name:'Pompoenkaarsen – Set van 2',price:14.95,image_url:IMG+'pumpkin-set-3d-v2.jpg',stock:3},
+    {id:'chrysanthemum',name:'Chrysantkaars – Ivoorwit',price:12.95,image_url:IMG+'chrysanthemum-3d-v3.jpg',stock:3},
+    {id:'party-hat',name:'Feesthoedkaars – Rood',price:9.95,image_url:IMG+'party-hat-3d-v2.jpg',stock:3}
+  ];
+  var cart = {};
+  try{ cart = JSON.parse(localStorage.getItem('mz-cart') || '{}') || {}; }catch(e){ cart = {}; }
+
+  function tr(k){ return (I18N[currentLang] && I18N[currentLang][k]) || I18N.nl[k] || k; }
+  function money(n){ return '€' + Number(n).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
+  function pname(p){ return (NAMES[p.id] && NAMES[p.id][currentLang]) || p.name; }
+  function saveCart(){ try{ localStorage.setItem('mz-cart', JSON.stringify(cart)); }catch(e){} }
+  function items(){
+    return Object.keys(cart).map(function(id){
+      var p = products.find(function(x){ return String(x.id)===id; });
+      return p ? {p:p, qty:Math.max(0, parseInt(cart[id],10)||0)} : null;
+    }).filter(function(i){ return i && i.qty>0; });
+  }
+  function totals(){
+    var it = items();
+    var sub = it.reduce(function(s,i){ return s + Number(i.p.price)*i.qty; }, 0);
+    var ship = it.length ? (sub>=35 ? 0 : 4.95) : 0;
+    return {items:it, sub:sub, ship:ship, total:sub+ship};
+  }
+  function render(){
+    var c = totals();
+    var lines = document.getElementById('cart-lines');
+    if(!c.items.length){
+      lines.innerHTML = '<div class="empty-note">'+tr('emptyCart')+'</div>';
+    } else {
+      lines.innerHTML = c.items.map(function(i){
+        var out = i.p.stock != null && Number(i.p.stock) <= 0;
+        return '<div class="cart-line">'+
+          (i.p.image_url ? '<img src="'+esc(i.p.image_url)+'" alt="'+esc(pname(i.p))+'" width="72" height="72" decoding="async">' : '')+
+          '<div class="info"><div class="name">'+esc(pname(i.p))+'</div>'+
+          '<div class="unit">'+money(i.p.price)+'</div>'+
+          (out ? '<div class="soldout">'+tr('soldOut')+'</div>' : '')+
+          '<button class="remove" data-remove="'+i.p.id+'">'+tr('remove')+'</button></div>'+
+          '<div class="cart-qty"><button data-dec="'+i.p.id+'" aria-label="-">−</button><span>'+i.qty+'</span><button data-inc="'+i.p.id+'" aria-label="+">+</button></div>'+
+          '<div class="line-total">'+money(i.p.price*i.qty)+'</div></div>';
+      }).join('');
+    }
+    document.getElementById('cart-summary').innerHTML =
+      '<div class="row"><span>'+tr('price')+'</span><b>'+money(c.sub)+'</b></div>'+
+      '<div class="row"><span>'+tr('shipping')+'</span><b>'+(c.ship===0&&c.items.length?tr('free'):money(c.ship))+'</b></div>'+
+      '<div class="row grand"><span>'+tr('total')+'</span><b>'+money(c.total)+'</b></div>'+
+      '<div class="free-note">'+tr('freeFrom')+'</div>';
+    var blocked = !c.items.length || c.items.some(function(i){ return i.p.stock!=null && Number(i.p.stock)<=0; });
+    document.getElementById('order-submit-btn').disabled = blocked;
+    document.getElementById('cart-clear').style.display = c.items.length ? '' : 'none';
+    document.getElementById('checkout-panel').style.display = c.items.length ? '' : 'none';
+  }
+  function applyLang(lang){
+    currentLang = I18N[lang] ? lang : 'nl';
+    localStorage.setItem('mz-lang', currentLang);
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang==='ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = tr(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('.lang-bar button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-lang')===currentLang); });
+    render();
+  }
+  document.querySelectorAll('.lang-bar button').forEach(function(b){
+    b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang')); });
+  });
+  document.getElementById('cart-lines').addEventListener('click', function(e){
+    var inc=e.target.closest('[data-inc]'), dec=e.target.closest('[data-dec]'), rem=e.target.closest('[data-remove]');
+    if(inc){ var id=inc.getAttribute('data-inc'); var p=products.find(function(x){return String(x.id)===id;});
+      if(!p || p.stock==null || cart[id] < Number(p.stock)) cart[id]++; }
+    if(dec){ var id2=dec.getAttribute('data-dec'); cart[id2]--; if(cart[id2]<=0) delete cart[id2]; }
+    if(rem){ delete cart[rem.getAttribute('data-remove')]; }
+    if(inc||dec||rem){ saveCart(); render(); }
+  });
+  document.getElementById('cart-clear').addEventListener('click', function(){ cart={}; saveCart(); render(); });
+
+  document.getElementById('order-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var btn=document.getElementById('order-submit-btn');
+    var statusEl=document.getElementById('order-status');
+    btn.disabled=true; btn.textContent=tr('busy');
+    try{
+      var res=await fetch('/.netlify/functions/create-payment',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          items: items().map(function(i){ return {productId:i.p.id, qty:i.qty}; }),
+          name: document.getElementById('of-name').value.trim(),
+          email: document.getElementById('of-email').value.trim(),
+          phone: document.getElementById('of-phone').value.trim(),
+          address: document.getElementById('of-address').value.trim(),
+          notes: document.getElementById('of-notes').value.trim()
+        })
+      });
+      var data=await res.json();
+      if(!res.ok || !data.checkoutUrl) throw new Error((data && data.error) || 'Onbekende fout');
+      window.location.href=data.checkoutUrl;
+    }catch(err){
+      statusEl.textContent=tr('error')+err.message;
+      statusEl.className='status-msg show err';
+      btn.disabled=false; btn.textContent=tr('pay');
+    }
+  });
+
+  applyLang(currentLang);
+
+  // Refresh live price/stock in background; re-render only if something changed.
+  fetch(SUPABASE_URL+'/rest/v1/products?select=*',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rows){
+      if(!rows || !rows.length) return;
+      var before=JSON.stringify(products.map(function(p){return [p.id,p.price,p.stock];}));
+      rows.forEach(function(row){
+        var p=products.find(function(x){ return String(x.id)===String(row.id); });
+        if(p){ p.price=row.price; p.stock=row.stock; if(row.image_url) p.image_url=row.image_url; if(row.name) p.name=row.name; }
+        else products.push(row);
+      });
+      // cap quantities to live stock
+      Object.keys(cart).forEach(function(id){
+        var p=products.find(function(x){ return String(x.id)===id; });
+        if(p && p.stock!=null && cart[id] > Number(p.stock) && Number(p.stock)>0){ cart[id]=Number(p.stock); }
+      });
+      saveCart();
+      var after=JSON.stringify(products.map(function(p){return [p.id,p.price,p.stock];}));
+      if(before!==after) render();
+    }).catch(function(){});
+})();
+</script>
+</body>
+</html>

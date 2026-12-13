@@ -176,13 +176,21 @@ async function sendOrderEmail(orders, payment, paymentId, supabaseUrl, supabaseK
     }
     customerEmail = String(customerEmail || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return;
+    const orderNo = orders.map(function (o) { return String(o.id || '').slice(0, 8).toUpperCase(); }).filter(Boolean).join(', ');
     const custText = [
-      'Bedankt voor uw bestelling bij Mousah Al Zaheri!',
+      'Mousah Al Zaheri',
+      'Bedankt voor uw bestelling!',
+      orderNo ? ('Bestelnummer: ' + orderNo) : null,
       '',
       'Uw bestelling:',
       lines,
       '',
       'Totaal betaald (inclusief verzending): ' + money(totalPaid),
+      '',
+      'Bezorgadres:',
+      (first.customer_name || ''),
+      (first.address || '-'),
+      first.phone ? ('Telefoon: ' + first.phone) : null,
       'Verzending: EUR 4.95, gratis vanaf EUR 35.',
       'Wij verzenden binnen 1-2 werkdagen.',
       '',
@@ -191,18 +199,26 @@ async function sendOrderEmail(orders, payment, paymentId, supabaseUrl, supabaseK
       '',
       'Met vriendelijke groet,',
       'Mousah Al Zaheri'
-    ].join('\n');
+    ].filter(function (l) { return l !== null; }).join('\n');
     const custHtml =
       '<div style="font-family:Arial,sans-serif;color:#222;max-width:560px;">' +
+      '<div style="background:#0b0906;color:#e9cd94;text-align:center;padding:22px 16px;border-bottom:2px solid #c9974a;">' +
+      '<div style="font-family:Georgia,serif;font-size:24px;letter-spacing:.04em;">Mousah Al Zaheri</div>' +
+      '<div style="color:#b3a68c;font-size:12px;margin-top:4px;">Because you deserve to feel special</div></div>' +
+      '<div style="padding:20px 4px 0;">' +
       '<h2 style="margin:0 0 8px;">Bedankt voor uw bestelling!</h2>' +
-      '<p style="margin:0 0 16px;">Bedankt voor uw bestelling bij Mousah Al Zaheri. Wij hebben uw betaling ontvangen.</p>' +
+      '<p style="margin:0 0 8px;">Bedankt voor uw bestelling bij Mousah Al Zaheri. Wij hebben uw betaling ontvangen.</p>' +
+      (orderNo ? '<p style="margin:0 0 16px;color:#555;">Bestelnummer: <strong>' + esc(orderNo) + '</strong></p>' : '') +
       '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:16px;">' + productRows + '</table>' +
       '<p style="margin:0 0 4px;"><strong>Totaal betaald (inclusief verzending):</strong> ' + esc(money(totalPaid)) + '</p>' +
       '<p style="margin:0 0 4px;">Verzending: &euro; 4,95, gratis vanaf &euro; 35. Wij verzenden binnen 1-2 werkdagen.</p>' +
       '<p style="margin:12px 0 4px;">Vragen? Neem contact met ons op via <a href="mailto:derijnvlier@outlook.com">derijnvlier@outlook.com</a>.</p>' +
       '<p style="margin:0 0 4px;color:#555;font-size:14px;">Retourneren kan binnen 14 dagen na ontvangst; kaarsen moeten ongebruikt en onbeschadigd zijn. Retourkosten zijn voor de klant.</p>' +
+      '<div style="background:#f7f2e7;border:1px solid #e3d5b8;padding:12px 14px;margin:16px 0;">' +
+      '<strong>Bezorgadres</strong><br>' + esc(first.customer_name || '') + '<br>' + esc(first.address || '-') +
+      (first.phone ? '<br>' + esc(first.phone) : '') + '</div>' +
       '<p style="margin:16px 0 0;">Met vriendelijke groet,<br>Mousah Al Zaheri</p>' +
-      '</div>';
+      '</div></div>';
     const custRes = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': apiKey, 'Content-Type': 'application/json', accept: 'application/json' },
