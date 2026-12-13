@@ -19,13 +19,18 @@ exports.handler = async function (event) {
     if (!items.length || !name || !phone || !address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return { statusCode: 400, body: JSON.stringify({ error: 'Ontbrekende gegevens' }) };
     }
+    const STATIC_PRODUCTS = {
+      'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:29.95, stock:3 },
+      'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:27.95, stock:3 },
+      'cadeauset-astronaut': { id:'cadeauset-astronaut', name:'Cadeauset Astronaut – 3 sierkaarsen', price:32.95, stock:3 }
+    };
     const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` };
     let subtotal = 0; const lines = [];
     for (const item of items) {
       const quantity = Math.max(1, parseInt(item.qty, 10) || 1);
       const prodRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(item.productId)}&select=*`, { headers });
       const products = await prodRes.json();
-      const product = products && products[0];
+      const product = (products && products[0]) || STATIC_PRODUCTS[item.productId];
       if (!product) return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
       if (product.stock != null && Number(product.stock) < quantity) return { statusCode: 409, body: JSON.stringify({ error: 'Dit aantal is niet meer beschikbaar.' }) };
       subtotal += Number(product.price) * quantity;
