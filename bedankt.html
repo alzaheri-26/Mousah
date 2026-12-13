@@ -3,22 +3,133 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bedankt voor uw bestelling — House of Al Zaheri</title>
+<title>Bestelling — Mousah Al Zaheri</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
   body{background:#0b0906;color:#f2ead9;font-family:'Cairo',sans-serif;min-height:100vh;
-    display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:24px;}
-  .box{max-width:420px;}
+    display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:24px;box-sizing:border-box;}
+  .box{max-width:440px;}
   h1{color:#e9cd94;font-size:24px;}
   p{color:#b3a68c;font-size:15px;line-height:1.6;}
   a{color:#c9974a;font-weight:700;text-decoration:none;}
+  .btn{display:inline-block;margin:8px 6px 0;padding:12px 22px;border-radius:999px;
+    background:#c9974a;color:#171106 !important;}
+  .btn.secondary{background:transparent;color:#c9974a !important;border:1px solid #c9974a;}
+  .spinner{width:34px;height:34px;margin:0 auto 16px;border-radius:50%;
+    border:3px solid #3a2f1c;border-top-color:#e9cd94;animation:spin 0.9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
   <div class="box">
-    <h1>Bedankt voor uw bestelling! 🕯️</h1>
-    <p>We hebben uw betaling ontvangen en gaan direct aan de slag met uw bestelling. U ontvangt spoedig meer informatie.</p>
-    <p><a href="/">← Terug naar de winkel</a></p>
+    <div class="spinner" id="spinner"></div>
+    <h1 id="title">Betaling controleren…</h1>
+    <p id="message">Een moment geduld, we controleren de status van uw betaling.</p>
+    <p id="actions"></p>
   </div>
+<script>
+(function () {
+  var TEXT = {
+    nl: {
+      checkingTitle: 'Betaling controleren…',
+      checking: 'Een moment geduld, we controleren de status van uw betaling.',
+      paidTitle: 'Bedankt voor uw bestelling! 🕯️',
+      paid: 'We hebben uw betaling ontvangen en gaan direct aan de slag met uw bestelling. U ontvangt een bevestiging per e-mail.',
+      canceledTitle: 'Betaling geannuleerd',
+      canceled: 'Uw betaling is geannuleerd of niet voltooid. Er is geen bedrag afgeschreven en uw bestelling is niet geplaatst. U kunt het opnieuw proberen.',
+      pendingTitle: 'Betaling wordt verwerkt…',
+      pending: 'Uw betaling is nog in behandeling. Zodra deze is bevestigd, ontvangt u een bevestiging per e-mail. Controleer anders later uw e-mail of neem contact met ons op.',
+      retry: 'Opnieuw proberen',
+      back: '← Terug naar de winkel'
+    },
+    en: {
+      checkingTitle: 'Checking payment…',
+      checking: 'One moment please, we are checking the status of your payment.',
+      paidTitle: 'Thank you for your order! 🕯️',
+      paid: 'We have received your payment and will start preparing your order right away. You will receive a confirmation by email.',
+      canceledTitle: 'Payment cancelled',
+      canceled: 'Your payment was cancelled or not completed. No amount was charged and your order has not been placed. You can try again.',
+      pendingTitle: 'Payment processing…',
+      pending: 'Your payment is still being processed. Once it is confirmed you will receive a confirmation by email. Please check your email later or contact us.',
+      retry: 'Try again',
+      back: '← Back to the shop'
+    },
+    ar: {
+      checkingTitle: 'جارٍ التحقق من الدفع…',
+      checking: 'لحظة من فضلك، نتحقق من حالة الدفع.',
+      paidTitle: 'شكرًا لطلبك! 🕯️',
+      paid: 'استلمنا دفعتك وسنبدأ بتجهيز طلبك مباشرة. ستصلك رسالة تأكيد بالبريد الإلكتروني.',
+      canceledTitle: 'تم إلغاء الدفع',
+      canceled: 'تم إلغاء الدفع أو لم يكتمل. لم يُخصم أي مبلغ ولم يتم تأكيد الطلب. يمكنك المحاولة مرة أخرى.',
+      pendingTitle: 'جارٍ معالجة الدفع…',
+      pending: 'دفعتك ما زالت قيد المعالجة. عند تأكيدها ستصلك رسالة تأكيد بالبريد الإلكتروني. تحقق من بريدك لاحقًا أو تواصل معنا.',
+      retry: 'حاول مرة أخرى',
+      back: 'العودة إلى المتجر ←'
+    }
+  };
+
+  var params = new URLSearchParams(window.location.search);
+  var lang = params.get('lang') || '';
+  try { lang = lang || localStorage.getItem('mz-lang') || 'nl'; } catch (e) { lang = lang || 'nl'; }
+  if (!TEXT[lang]) lang = 'nl';
+  var t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  var titleEl = document.getElementById('title');
+  var msgEl = document.getElementById('message');
+  var actionsEl = document.getElementById('actions');
+  var spinnerEl = document.getElementById('spinner');
+
+  function render(state) {
+    spinnerEl.style.display = state === 'checking' ? 'block' : 'none';
+    if (state === 'paid') {
+      titleEl.textContent = t.paidTitle;
+      msgEl.textContent = t.paid;
+      actionsEl.innerHTML = '<a href="/">' + t.back + '</a>';
+      try { localStorage.removeItem('mz-cart'); } catch (e) {}
+    } else if (state === 'canceled') {
+      titleEl.textContent = t.canceledTitle;
+      msgEl.textContent = t.canceled;
+      actionsEl.innerHTML =
+        '<a class="btn" href="/winkelwagen.html">' + t.retry + '</a>' +
+        '<a class="btn secondary" href="/">' + t.back + '</a>';
+    } else if (state === 'pending') {
+      titleEl.textContent = t.pendingTitle;
+      msgEl.textContent = t.pending;
+      actionsEl.innerHTML = '<a href="/">' + t.back + '</a>';
+    } else {
+      titleEl.textContent = t.checkingTitle;
+      msgEl.textContent = t.checking;
+      actionsEl.innerHTML = '';
+    }
+  }
+
+  render('checking');
+
+  var order = params.get('order') || '';
+  if (!order) { render('pending'); return; }
+
+  var attempts = 0;
+  function check() {
+    attempts++;
+    fetch('/.netlify/functions/check-payment?order=' + encodeURIComponent(order), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var status = data && data.status;
+        if (status === 'paid' || status === 'authorized') { render('paid'); return; }
+        if (status === 'canceled' || status === 'failed' || status === 'expired') { render('canceled'); return; }
+        // open / pending / unknown: poll a few times, then show processing.
+        if (attempts < 8) { setTimeout(check, 2500); }
+        else { render('pending'); }
+      })
+      .catch(function () {
+        if (attempts < 8) { setTimeout(check, 2500); }
+        else { render('pending'); }
+      });
+  }
+  check();
+})();
+</script>
 </body>
 </html>
