@@ -57,7 +57,7 @@ exports.handler = async function (event) {
 
     if (status === 'paid' && newlyPaidOrders.length) {
       try {
-        await sendOrderEmail(newlyPaidOrders, payment, paymentId);
+        await sendOrderEmail(newlyPaidOrders, payment, paymentId, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
       } catch (mailErr) {
         console.error('Order email failed', mailErr);
       }
@@ -70,7 +70,7 @@ exports.handler = async function (event) {
   }
 };
 
-async function sendOrderEmail(orders, payment, paymentId) {
+async function sendOrderEmail(orders, payment, paymentId, supabaseUrl, supabaseKey) {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
     console.log('BREVO_API_KEY not set; skipping order email');
@@ -82,6 +82,29 @@ async function sendOrderEmail(orders, payment, paymentId) {
   const totalPaid = payment && payment.amount && payment.amount.value
     ? payment.amount.value
     : first.total;
+
+  // Fetch a small product image per order line (orders don't store image_url).
+  const imageByProduct = {};
+  if (supabaseUrl && supabaseKey) {
+    const ids = [...new Set(orders.map(function (o) { return o.product_id; }).filter(Boolean))];
+    for (const pid of ids) {
+      try {
+        const r = await fetch(supabaseUrl + '/rest/v1/products?id=eq.' + encodeURIComponent(pid) + '&select=image_url', {
+          headers: { apikey: supabaseKey, Authorization: 'Bearer ' + supabaseKey }
+        });
+        const rows = await r.json();
+        if (rows && rows[0] && rows[0].image_url) imageByProduct[pid] = rows[0].image_url;
+      } catch (e) { /* image is optional */ }
+    }
+  }
+
+  const esc = function (v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
+  const money = function (v) { return v != null ? 'EUR ' + Number(v).toFixed(2) : '-'; };
+
   const lines = orders.map(function (o) {
     return '- ' + (o.product_name || o.product_id || 'Product') + ' x' + (o.qty || 1) +
       (o.price != null ? ' (EUR ' + Number(o.price).toFixed(2) + ' per stuk)' : '');
@@ -97,10 +120,38 @@ async function sendOrderEmail(orders, payment, paymentId) {
     'Telefoon: ' + (first.phone || '-'),
     first.notes ? 'Opmerkingen: ' + first.notes : null,
     '',
-    'Totaal betaald: EUR ' + (totalPaid != null ? Number(totalPaid).toFixed(2) : '-'),
+    'Totaal betaald: ' + money(totalPaid),
     'Mollie betaling: ' + paymentId,
     'Bestelnummer(s): ' + orders.map(function (o) { return o.id; }).join(', ')
   ].filter(function (l) { return l !== null; }).join('\n');
+
+  const productRows = orders.map(function (o) {
+    const img = o.image_url || imageByProduct[o.product_id];
+    const imgCell = img
+      ? '<td style="padding:8px 12px 8px 0;vertical-align:top;"><img src="' + esc(img) + '" alt="" width="80" height="80" style="width:80px;height:80px;object-fit:cover;border-radius:10px;display:block;"></td>'
+      : '';
+    return '<tr>' + imgCell +
+      '<td style="padding:8px 0;vertical-align:top;font-family:Arial,sans-serif;font-size:15px;color:#222;">' +
+      '<strong>' + esc(o.product_name || o.product_id || 'Product') + '</strong><br>' +
+      'Aantal: ' + esc(o.qty || 1) +
+      (o.price != null ? '<br>Prijs per stuk: ' + esc(money(o.price)) : '') +
+      '</td></tr>';
+  }).join('');
+
+  const htmlContent =
+    '<div style="font-family:Arial,sans-serif;color:#222;max-width:560px;">' +
+    '<h2 style="margin:0 0 8px;">Nieuwe bestelling - Mousah Al Zaheri</h2>' +
+    '<p style="margin:0 0 16px;">Er is een nieuwe bestelling betaald op mousahalzaheri.com.</p>' +
+    '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:16px;">' + productRows + '</table>' +
+    '<p style="margin:0 0 4px;"><strong>Klant:</strong> ' + esc(first.customer_name || '-') + '</p>' +
+    '<p style="margin:0 0 4px;"><strong>Adres:</strong> ' + esc(first.address || '-') + '</p>' +
+    '<p style="margin:0 0 4px;"><strong>Telefoon:</strong> ' + esc(first.phone || '-') + '</p>' +
+    (first.notes ? '<p style="margin:0 0 4px;"><strong>Opmerkingen:</strong> ' + esc(first.notes) + '</p>' : '') +
+    '<p style="margin:12px 0 4px;"><strong>Totaal betaald:</strong> ' + esc(money(totalPaid)) + '</p>' +
+    '<p style="margin:0 0 4px;color:#666;font-size:13px;">Mollie betaling: ' + esc(paymentId) + '</p>' +
+    '<p style="margin:0;color:#666;font-size:13px;">Bestelnummer(s): ' + esc(orders.map(function (o) { return o.id; }).join(', ')) + '</p>' +
+    '</div>';
+
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': apiKey, 'Content-Type': 'application/json', accept: 'application/json' },
@@ -108,6 +159,7 @@ async function sendOrderEmail(orders, payment, paymentId) {
       sender: { email: from, name: 'Mousah Al Zaheri' },
       to: [{ email: to }],
       subject: 'Nieuwe bestelling - Mousah Al Zaheri',
+      htmlContent: htmlContent,
       textContent: text
     })
   });
