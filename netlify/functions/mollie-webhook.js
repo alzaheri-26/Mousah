@@ -166,4 +166,57 @@ async function sendOrderEmail(orders, payment, paymentId, supabaseUrl, supabaseK
   if (!res.ok) {
     console.error('Brevo error', res.status, await res.text());
   }
+
+  // Customer confirmation (separate try/catch: never break owner email/webhook).
+  try {
+    let customerEmail = first.customer_email || first.email || '';
+    if (!customerEmail && first.notes) {
+      const m = String(first.notes).match(/E-mail:\s*([^\s|]+@[^\s|]+)/i);
+      if (m) customerEmail = m[1];
+    }
+    customerEmail = String(customerEmail || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return;
+    const custText = [
+      'Bedankt voor uw bestelling bij Mousah Al Zaheri!',
+      '',
+      'Uw bestelling:',
+      lines,
+      '',
+      'Totaal betaald (inclusief verzending): ' + money(totalPaid),
+      'Verzending: EUR 4.95, gratis vanaf EUR 35.',
+      'Wij verzenden binnen 1-2 werkdagen.',
+      '',
+      'Vragen? Neem contact met ons op via derijnvlier@outlook.com.',
+      'Retourneren kan binnen 14 dagen na ontvangst; kaarsen moeten ongebruikt en onbeschadigd zijn. Retourkosten zijn voor de klant.',
+      '',
+      'Met vriendelijke groet,',
+      'Mousah Al Zaheri'
+    ].join('\n');
+    const custHtml =
+      '<div style="font-family:Arial,sans-serif;color:#222;max-width:560px;">' +
+      '<h2 style="margin:0 0 8px;">Bedankt voor uw bestelling!</h2>' +
+      '<p style="margin:0 0 16px;">Bedankt voor uw bestelling bij Mousah Al Zaheri. Wij hebben uw betaling ontvangen.</p>' +
+      '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:16px;">' + productRows + '</table>' +
+      '<p style="margin:0 0 4px;"><strong>Totaal betaald (inclusief verzending):</strong> ' + esc(money(totalPaid)) + '</p>' +
+      '<p style="margin:0 0 4px;">Verzending: &euro; 4,95, gratis vanaf &euro; 35. Wij verzenden binnen 1-2 werkdagen.</p>' +
+      '<p style="margin:12px 0 4px;">Vragen? Neem contact met ons op via <a href="mailto:derijnvlier@outlook.com">derijnvlier@outlook.com</a>.</p>' +
+      '<p style="margin:0 0 4px;color:#555;font-size:14px;">Retourneren kan binnen 14 dagen na ontvangst; kaarsen moeten ongebruikt en onbeschadigd zijn. Retourkosten zijn voor de klant.</p>' +
+      '<p style="margin:16px 0 0;">Met vriendelijke groet,<br>Mousah Al Zaheri</p>' +
+      '</div>';
+    const custRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { email: from, name: 'Mousah Al Zaheri' },
+        to: [{ email: customerEmail, name: first.customer_name || undefined }],
+        replyTo: { email: 'derijnvlier@outlook.com', name: 'Mousah Al Zaheri' },
+        subject: 'Bedankt voor uw bestelling - Mousah Al Zaheri',
+        htmlContent: custHtml,
+        textContent: custText
+      })
+    });
+    if (!custRes.ok) console.error('Brevo customer email error', custRes.status, await custRes.text());
+  } catch (custErr) {
+    console.error('Customer confirmation email failed', custErr);
+  }
 }
