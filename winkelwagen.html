@@ -33,6 +33,8 @@
   .cart-line .info{flex:1;min-width:0;}
   .cart-line .name{font-weight:700;font-size:15px;}
   .cart-line .unit{color:var(--text-muted);font-size:13px;}
+  .cart-line .unit s{margin-inline-end:5px;}
+  .discount-badge{background:#c0554a;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;margin-inline-start:6px;}
   .cart-qty{display:flex;align-items:center;gap:8px;}
   .cart-qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;font-size:16px;line-height:1;}
   .line-total{font-weight:700;color:var(--gold-light);min-width:70px;text-align:end;}
@@ -152,7 +154,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     {id:'cadeauset-feest',name:'Cadeauset Feest – 3 sierkaarsen',price:27.95,image_url:'images/cadeauset-feest.svg?v=3',stock:10},
     {id:'cadeauset-kleurrijk',name:'Cadeauset Kleurrijk – 3 sierkaarsen',price:27.95,image_url:'images/cadeauset-kleurrijk.svg?v=1',stock:10},
     {id:'party-hat',name:'Feesthoedkaars – Rood',price:9.95,image_url:IMG+'party-hat-3d-v2.jpg',stock:10},
-    {id:'cadeauset-compleet',name:'Compleet Cadeauset – 8 sierkaarsen op wastray',price:49.95,image_url:'images/cadeauset-compleet.svg?v=2',stock:10}
+    {id:'cadeauset-compleet',name:'Compleet Cadeauset – 8 sierkaarsen op wastray',price:37.46,old_price:49.95,image_url:'images/cadeauset-compleet.svg?v=2',stock:10}
   ];
   var cart = {};
   try{ cart = JSON.parse(localStorage.getItem('mz-cart') || '{}') || {}; }catch(e){ cart = {}; }
@@ -186,7 +188,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
         return '<div class="cart-line">'+
           (i.p.image_url ? '<img src="'+esc(i.p.image_url)+'" alt="'+esc(pname(i.p))+'" width="72" height="72" decoding="async">' : '')+
           '<div class="info"><div class="name">'+esc(pname(i.p))+'</div>'+
-          '<div class="unit">'+money(i.p.price)+'</div>'+
+          '<div class="unit">'+(i.p.old_price&&Number(i.p.old_price)>Number(i.p.price)?'<s>'+money(i.p.old_price)+'</s>':'')+money(i.p.price)+(i.p.old_price&&Number(i.p.old_price)>Number(i.p.price)?'<span class="discount-badge">-25%</span>':'')+'</div>'+
           (out ? '<div class="soldout">'+tr('soldOut')+'</div>' : '')+
           '<button class="remove" data-remove="'+i.p.id+'">'+tr('remove')+'</button></div>'+
           '<div class="cart-qty"><button data-dec="'+i.p.id+'" aria-label="-">−</button><span>'+i.qty+'</span><button data-inc="'+i.p.id+'" aria-label="+">+</button></div>'+
@@ -262,7 +264,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       var before=JSON.stringify(products.map(function(p){return [p.id,p.price,p.stock];}));
       rows.forEach(function(row){ if(row.id==='astronaut-cream'||row.id==='astronaut-red') return;
         var p=products.find(function(x){ return String(x.id)===String(row.id); });
-        if(p){ p.price=row.price; p.stock=row.stock; if(row.image_url && p.id!=='cadeauset-compleet') p.image_url=row.image_url; if(row.name) p.name=row.name; }
+        if(p){ if(p.id!=='cadeauset-compleet') p.price=row.price; p.stock=row.stock; if(row.image_url && p.id!=='cadeauset-compleet') p.image_url=row.image_url; if(row.name) p.name=row.name; }
         else products.push(row);
       });
       // cap quantities to live stock
