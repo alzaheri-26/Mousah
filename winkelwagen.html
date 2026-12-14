@@ -141,6 +141,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     'cadeauset-feest':{en:'Gift Set Celebration – 3 decorative candles',ar:'علبة هدية الاحتفال – 3 شموع'},
     'cadeauset-kleurrijk':{en:'Gift Set Colourful – 3 decorative candles',ar:'علبة هدية ملونة – 3 شموع'},
     'cadeauset-compleet':{en:'Complete Gift Set – 8 decorative candles on wax tray',ar:'الباقة الكاملة – 8 شموع على صينية شمع'},
+    'ramadan-kaars':{en:'Ramadan Candle',ar:'شمعة رمضان'},
   };
   var IMG = 'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/';
   var products = [
@@ -154,7 +155,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     {id:'cadeauset-feest',name:'Cadeauset Feest – 3 sierkaarsen',price:27.95,image_url:'images/cadeauset-feest.svg?v=3',stock:10},
     {id:'cadeauset-kleurrijk',name:'Cadeauset Kleurrijk – 3 sierkaarsen',price:27.95,image_url:'images/cadeauset-kleurrijk.svg?v=1',stock:10},
     {id:'party-hat',name:'Feesthoedkaars – Rood',price:9.95,image_url:IMG+'party-hat-3d-v2.jpg',stock:10},
-    {id:'cadeauset-compleet',name:'Compleet Cadeauset – 8 sierkaarsen op wastray',price:37.46,old_price:49.95,image_url:'images/cadeauset-compleet.svg?v=2',stock:10}
+    {id:'cadeauset-compleet',name:'Compleet Cadeauset – 8 sierkaarsen op wastray',price:37.46,old_price:49.95,image_url:'images/cadeauset-compleet.svg?v=2',stock:10},
+    {id:'ramadan-kaars',name:'Ramadan Kaars',price:9.99,image_url:'images/ramadan-kaars.svg?v=1',stock:5}
   ];
   var cart = {};
   try{ cart = JSON.parse(localStorage.getItem('mz-cart') || '{}') || {}; }catch(e){ cart = {}; }

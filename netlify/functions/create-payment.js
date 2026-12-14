@@ -29,7 +29,8 @@ exports.handler = async function (event) {
       'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:29.95, stock:10 },
       'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:27.95, stock:10 },
       'cadeauset-kleurrijk': { id:'cadeauset-kleurrijk', name:'Cadeauset Kleurrijk – 3 sierkaarsen', price:27.95, stock:10 },
-      'cadeauset-compleet': { id:'cadeauset-compleet', name:'Compleet Cadeauset – 8 sierkaarsen op wastray', price:37.46, stock:10 }
+      'cadeauset-compleet': { id:'cadeauset-compleet', name:'Compleet Cadeauset – 8 sierkaarsen op wastray', price:37.46, stock:10 },
+      'ramadan-kaars': { id:'ramadan-kaars', name:'Ramadan Kaars', price:9.99, stock:5 }
     };
     const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` };
     let subtotal = 0; const lines = [];
@@ -39,6 +40,7 @@ exports.handler = async function (event) {
       const products = await prodRes.json();
       let product = (products && products[0]) || STATIC_PRODUCTS[item.productId];
       if (product && item.productId === 'cadeauset-compleet') product = { ...product, price: 37.46 }; // 25% discount, code-authoritative
+      if (product && item.productId === 'ramadan-kaars') product = { ...product, price: 9.99 }; // code-authoritative price
       if (!product) return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
       if (product.stock != null && Number(product.stock) < quantity) return { statusCode: 409, body: JSON.stringify({ error: 'Dit aantal is niet meer beschikbaar.' }) };
       subtotal += Number(product.price) * quantity;
