@@ -11,6 +11,7 @@
 <meta property="og:title" content="Mousah Al Zaheri — Sierkaarsen & Arabische parfums">
 <meta property="og:description" content="Handgemaakte sierkaarsen en authentieke Arabische parfums, met luxe verpakking. Bestel online in Nederland.">
 <meta property="og:url" content="https://mousahalzaheri.com/">
+<meta property="og:image" content="https://mousahalzaheri.com/images/hero-beige-lit.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
@@ -31,8 +32,10 @@
   .en{font-family:'Playfair Display',Georgia,serif;}
   .wrap{max-width:1024px;margin:0 auto;padding:0 18px;}
   .ornament-line{height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim) 20%,var(--gold) 50%,var(--gold-dim) 80%,transparent);margin:0 auto;width:min(420px,70%);}
-  header.hero{padding:84px 0 44px;text-align:center;border-bottom:1px solid var(--line);
-    background:radial-gradient(ellipse at 50% -10%, rgba(201,151,74,0.14), transparent 60%), var(--bg);}
+  header.hero{padding:64px 18px 54px;text-align:center;border-bottom:1px solid var(--line);
+    background:linear-gradient(rgba(24,17,9,.36),rgba(24,17,9,.52)),url('images/hero-beige-lit.svg?v=1') center 58%/cover no-repeat;}
+  header.hero .wrap{background:rgba(11,9,6,.58);border:1px solid rgba(201,151,74,.35);padding:30px 22px;max-width:620px;backdrop-filter:blur(3px);}
+  @media (max-width:640px){header.hero{padding:76px 12px 40px;background-position:center;}header.hero .wrap{padding:22px 14px;}}
   .emblem{width:76px;height:76px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;}
   .brand-name-en{font-size:clamp(24px,4vw,36px);color:var(--gold-light);letter-spacing:.04em;margin:0;}
   .brand-name-ar{font-size:clamp(13px,2vw,16px);color:var(--text-muted);letter-spacing:.12em;margin:6px 0 0;}
