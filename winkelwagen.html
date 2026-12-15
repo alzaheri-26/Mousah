@@ -145,16 +145,16 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   };
   var IMG = 'https://lnzckfohmfifcjecmnvy.supabase.co/storage/v1/object/public/product-images/products/';
   var products = [
-    {id:'peony-red',name:'Pioenrooskaars – Rood',price:12.95,image_url:'images/peony-red-plate.svg?v=1',stock:10},
-    {id:'peony-turquoise',name:'Pioenrooskaars – Turquoise',price:12.95,image_url:'images/peony-turquoise-plate.svg?v=1',stock:10},
-    {id:'pumpkin-set',name:'Pompoenkaarsen – Set van 2',price:14.95,image_url:'images/pumpkin-set-plate.svg?v=1',stock:10},
-    {id:'chrysanthemum',name:'Chrysantkaars – Ivoorwit',price:12.95,image_url:'images/chrysanthemum-plate.svg?v=1',stock:10},
+    {id:'peony-red',name:'Pioenrooskaars – Rood',price:9.95,image_url:'images/peony-red-plate.svg?v=1',stock:10},
+    {id:'peony-turquoise',name:'Pioenrooskaars – Turquoise',price:9.95,image_url:'images/peony-turquoise-plate.svg?v=1',stock:10},
+    {id:'pumpkin-set',name:'Pompoenkaarsen – Set van 2',price:11.95,image_url:'images/pumpkin-set-plate.svg?v=1',stock:10},
+    {id:'chrysanthemum',name:'Chrysantkaars – Ivoorwit',price:9.95,image_url:'images/chrysanthemum-plate.svg?v=1',stock:10},
     {id:'gingerbread-cream',name:'Peperkoekmannetje Kaars – Crème',price:7.99,image_url:'images/gingerbread-cream-plate.svg?v=1',stock:10},
     {id:'gingerbread-red',name:'Peperkoekmannetje Kaars – Rood',price:7.99,image_url:'images/gingerbread-red-plate.svg?v=1',stock:10},
-    {id:'cadeauset-bloemen',name:'Cadeauset Bloemen – 3 sierkaarsen',price:29.95,image_url:'images/cadeauset-bloemen-unlit.svg?v=1',stock:10},
-    {id:'cadeauset-feest',name:'Cadeauset Feest – 3 sierkaarsen',price:27.95,image_url:'images/cadeauset-feest-unlit.svg?v=1',stock:10},
-    {id:'cadeauset-kleurrijk',name:'Cadeauset Kleurrijk – 3 sierkaarsen',price:27.95,image_url:'images/cadeauset-kleurrijk-unlit.svg?v=1',stock:10},
-    {id:'party-hat',name:'Feesthoedkaars – Rood',price:9.95,image_url:'images/party-hat-plate.svg?v=1',stock:10},
+    {id:'cadeauset-bloemen',name:'Cadeauset Bloemen – 3 sierkaarsen',price:24.95,image_url:'images/cadeauset-bloemen-unlit.svg?v=1',stock:10},
+    {id:'cadeauset-feest',name:'Cadeauset Feest – 3 sierkaarsen',price:24.95,image_url:'images/cadeauset-feest-unlit.svg?v=1',stock:10},
+    {id:'cadeauset-kleurrijk',name:'Cadeauset Kleurrijk – 3 sierkaarsen',price:24.95,image_url:'images/cadeauset-kleurrijk-unlit.svg?v=1',stock:10},
+    {id:'party-hat',name:'Feesthoedkaars – Rood',price:7.99,image_url:'images/party-hat-plate.svg?v=1',stock:10},
     {id:'cadeauset-compleet',name:'Compleet Cadeauset – 8 sierkaarsen op wastray',price:37.46,old_price:49.95,image_url:'images/cadeauset-compleet-plate.svg?v=1',stock:10},
     {id:'ramadan-kaars',name:'Ramadan Kaars',price:9.99,image_url:'images/ramadan-plate.svg?v=1',stock:5}
   ];
@@ -266,7 +266,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       var before=JSON.stringify(products.map(function(p){return [p.id,p.price,p.stock];}));
       rows.forEach(function(row){ if(row.id==='astronaut-cream'||row.id==='astronaut-red') return;
         var p=products.find(function(x){ return String(x.id)===String(row.id); });
-        if(p){ if(p.id!=='cadeauset-compleet') p.price=row.price; p.stock=row.stock; if(row.name) p.name=row.name; }
+        if(p){ p.stock=row.stock; if(row.name) p.name=row.name; } // price stays code-authoritative (2026-12-15 price cuts), Supabase only refreshes stock/name
         else products.push(row);
       });
       // cap quantities to live stock

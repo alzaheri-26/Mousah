@@ -26,9 +26,9 @@ exports.handler = async function (event) {
     const STATIC_PRODUCTS = {
       'gingerbread-cream': { id:'gingerbread-cream', name:'Peperkoekmannetje Kaars – Crème', price:7.99, stock:10 },
       'gingerbread-red': { id:'gingerbread-red', name:'Peperkoekmannetje Kaars – Rood', price:7.99, stock:10 },
-      'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:29.95, stock:10 },
-      'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:27.95, stock:10 },
-      'cadeauset-kleurrijk': { id:'cadeauset-kleurrijk', name:'Cadeauset Kleurrijk – 3 sierkaarsen', price:27.95, stock:10 },
+      'cadeauset-bloemen': { id:'cadeauset-bloemen', name:'Cadeauset Bloemen – 3 sierkaarsen', price:24.95, stock:10 },
+      'cadeauset-feest': { id:'cadeauset-feest', name:'Cadeauset Feest – 3 sierkaarsen', price:24.95, stock:10 },
+      'cadeauset-kleurrijk': { id:'cadeauset-kleurrijk', name:'Cadeauset Kleurrijk – 3 sierkaarsen', price:24.95, stock:10 },
       'cadeauset-compleet': { id:'cadeauset-compleet', name:'Compleet Cadeauset – 8 sierkaarsen op wastray', price:37.46, stock:10 },
       'ramadan-kaars': { id:'ramadan-kaars', name:'Ramadan Kaars', price:9.99, stock:5 }
     };
@@ -39,8 +39,8 @@ exports.handler = async function (event) {
       const prodRes = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(item.productId)}&select=*`, { headers });
       const products = await prodRes.json();
       let product = (products && products[0]) || STATIC_PRODUCTS[item.productId];
-      if (product && item.productId === 'cadeauset-compleet') product = { ...product, price: 37.46 }; // 25% discount, code-authoritative
-      if (product && item.productId === 'ramadan-kaars') product = { ...product, price: 9.99 }; // code-authoritative price
+      const CODE_PRICES = { 'peony-red':9.95, 'peony-turquoise':9.95, 'pumpkin-set':11.95, 'chrysanthemum':9.95, 'party-hat':7.99, 'gingerbread-cream':7.99, 'gingerbread-red':7.99, 'cadeauset-bloemen':24.95, 'cadeauset-feest':24.95, 'cadeauset-kleurrijk':24.95, 'cadeauset-compleet':37.46, 'ramadan-kaars':9.99 }; // code-authoritative prices (2026-12-15 cuts; bundle keeps 25% discount)
+      if (product && CODE_PRICES[item.productId] != null) product = { ...product, price: CODE_PRICES[item.productId] };
       if (!product) return { statusCode: 404, body: JSON.stringify({ error: 'Product niet gevonden' }) };
       if (product.stock != null && Number(product.stock) < quantity) return { statusCode: 409, body: JSON.stringify({ error: 'Dit aantal is niet meer beschikbaar.' }) };
       subtotal += Number(product.price) * quantity;
