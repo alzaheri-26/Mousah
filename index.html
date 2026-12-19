@@ -111,6 +111,16 @@
   .order-summary{background:#0f0d09;border:1px solid var(--line);padding:10px 12px;font-size:13px;color:var(--text-muted);margin-bottom:14px;}
   .order-summary b{color:var(--gold-light);}
   .payment-note{font-size:12.5px;color:var(--text-muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;white-space:pre-line;}
+
+  .card[data-detail]{cursor:pointer;}
+  .detail-modal{max-width:760px;}
+  .detail-main{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);background:#0f0d09;}
+  .detail-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 16px;}
+  .detail-thumbs button{padding:0;border:2px solid transparent;background:none;cursor:pointer;}
+  .detail-thumbs button.active{border-color:var(--gold);}
+  .detail-thumbs img{width:100%;aspect-ratio:1;object-fit:cover;display:block;}
+  .detail-desc{color:var(--text-muted);line-height:1.7;font-size:15px;}
+  .detail-price{color:var(--gold-light);font-size:22px;font-weight:800;margin:14px 0;}
   #admin-fab{display:none;position:fixed;bottom:20px;right:20px;z-index:50;background:var(--gold);color:#1a1207;border:none;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.5);}
   .admin-panel{background:var(--bg-panel);border:1px solid var(--line);max-width:640px;width:100%;margin-top:24px;max-height:88vh;overflow-y:auto;}
   .admin-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg-panel);}
@@ -207,6 +217,22 @@
 <a class="cart-fab" id="cart-fab" href="winkelwagen.html" style="text-decoration:none">🛒 <span data-i18n="cart">Winkelwagen</span> (<span id="cart-count">0</span>)</a>
 <div class="cart-toast" id="cart-toast" role="status" aria-live="polite"></div>
 <!-- ===================== ADMIN ===================== -->
+
+<div class="overlay" id="detail-overlay" role="dialog" aria-modal="true" aria-label="Roze Gelkaars in Glas">
+  <div class="modal detail-modal">
+    <button class="close-x" id="detail-close" aria-label="Sluiten">×</button>
+    <h3>Roze Gelkaars in Glas</h3>
+    <div class="sub">Sierkaars</div>
+    <img class="detail-main" id="detail-main" src="images/roze-gelkaars.svg?v=1" alt="Roze Gelkaars in Glas">
+    <div class="detail-thumbs" id="detail-thumbs"></div>
+    <p class="detail-desc">Handgemaakte roze gelkaars in een elegant glas op voet, met roze en heldere kristallen bovenop en een rode strik. De kaars geeft een warme, sfeervolle uitstraling en is mooi als decoratie in huis of als cadeau voor iemand die je liefhebt. Elke kaars wordt met de hand gemaakt in Nederland, waardoor kleine verschillen mogelijk zijn en elk stuk uniek is.</p>
+    <div class="detail-price">€ 9,95</div>
+    <div class="modal-actions">
+      <button class="btn block" id="detail-add">In winkelwagen</button>
+      <button class="btn primary block" id="detail-order">Nu bestellen</button>
+    </div>
+  </div>
+</div>
 <button id="admin-fab">⚙ Beheer</button>
 
 <div class="overlay" id="admin-overlay">
@@ -406,7 +432,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     if(items.length===0){ grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">'+tr('empty')+'</div>'; return; }
     grid.innerHTML = items.map(function(p){
       var img = p.image_url || placeholderSvg(p.name); var pt = productText(p);
-      return '<div class="card"><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(pt.name)+'" width="600" height="600" decoding="async"></div>'+
+      return '<div class="card"'+(p.id==='roze-gelkaars'?' data-detail="roze-gelkaars" title="Bekijk product"':'')+'><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(pt.name)+'" width="600" height="600" decoding="async"></div>'+
         '<div class="card-body"><div class="card-cat">'+catLabel(p.category)+'</div>'+
         '<div class="card-title">'+escapeHtml(pt.name)+'</div>'+
         '<div class="card-desc">'+escapeHtml(pt.description)+'</div>'+
@@ -463,7 +489,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     var addBtn = e.target.closest('[data-add]');
     var orderBtn = e.target.closest('[data-order]');
     var btn = addBtn || orderBtn;
-    if(!btn) return;
+    if(!btn){ if(e.target.closest('[data-detail="roze-gelkaars"]')) detailOverlay.classList.add('show'); return; }
     var id = btn.getAttribute(addBtn ? 'data-add' : 'data-order');
     var p = products.find(function(x){ return String(x.id)===id; });
     if(!p) return;
@@ -479,6 +505,19 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     window.location.href = 'winkelwagen.html';
   });
   updateCartCount();
+
+  /* ---- product detail: Roze Gelkaars ---- */
+  var detailImages=['images/roze-gelkaars.svg?v=1','images/roze-gelkaars-2.svg?v=1','images/roze-gelkaars-3.svg?v=1','images/roze-gelkaars-4.svg?v=1','images/roze-gelkaars-5.svg?v=1'];
+  var detailOverlay=document.getElementById('detail-overlay');
+  var detailMain=document.getElementById('detail-main');
+  var detailThumbs=document.getElementById('detail-thumbs');
+  detailThumbs.innerHTML=detailImages.map(function(src,i){return '<button type="button" data-detail-img="'+i+'"'+(i===0?' class="active"':'')+' aria-label="Foto '+(i+1)+'"><img src="'+src+'" alt="Roze Gelkaars in Glas foto '+(i+1)+'"></button>';}).join('');
+  detailThumbs.addEventListener('click',function(e){var b=e.target.closest('[data-detail-img]');if(!b)return;detailMain.src=detailImages[Number(b.getAttribute('data-detail-img'))];detailThumbs.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b);});});
+  document.getElementById('detail-close').addEventListener('click',function(){detailOverlay.classList.remove('show');});
+  detailOverlay.addEventListener('click',function(e){if(e.target===detailOverlay)detailOverlay.classList.remove('show');});
+  function detailCart(order){var p=products.find(function(x){return x.id==='roze-gelkaars';});if(!p||(p.stock!=null&&Number(p.stock)<=0))return;var cur=cart[p.id]||0;if(p.stock!=null&&cur>=Number(p.stock)){if(order){window.location.href='winkelwagen.html';}else{showCartToast(tr('maxInCart'));}return;}cart[p.id]=cur+1;saveCart();if(order){window.location.href='winkelwagen.html';}else{showCartToast(tr('addedToCart'));detailOverlay.classList.remove('show');}}
+  document.getElementById('detail-add').addEventListener('click',function(){detailCart(false);});
+  document.getElementById('detail-order').addEventListener('click',function(){detailCart(true);});
 
   /* ================= ADMIN ================= */
   var adminOverlay = document.getElementById('admin-overlay');
