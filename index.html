@@ -221,12 +221,12 @@
 <div class="overlay" id="detail-overlay" role="dialog" aria-modal="true" aria-label="Roze Gelkaars in Glas">
   <div class="modal detail-modal">
     <button class="close-x" id="detail-close" aria-label="Sluiten">×</button>
-    <h3>Roze Gelkaars in Glas</h3>
-    <div class="sub">Sierkaars</div>
+    <h3 id="detail-title">Roze Gelkaars in Glas</h3>
+    <div class="sub" id="detail-cat">Sierkaars</div>
     <img class="detail-main" id="detail-main" src="images/roze-gelkaars.svg?v=1" alt="Roze Gelkaars in Glas">
     <div class="detail-thumbs" id="detail-thumbs"></div>
-    <p class="detail-desc">Handgemaakte roze gelkaars in een elegant glas op voet, met roze en heldere kristallen bovenop en een rode strik. De kaars geeft een warme, sfeervolle uitstraling en is mooi als decoratie in huis of als cadeau voor iemand die je liefhebt. Elke kaars wordt met de hand gemaakt in Nederland, waardoor kleine verschillen mogelijk zijn en elk stuk uniek is.</p>
-    <div class="detail-price">€ 9,95</div>
+    <p class="detail-desc" id="detail-desc">Handgemaakte roze gelkaars in een elegant glas op voet, met roze en heldere kristallen bovenop en een rode strik. De kaars geeft een warme, sfeervolle uitstraling en is mooi als decoratie in huis of als cadeau voor iemand die je liefhebt. Elke kaars wordt met de hand gemaakt in Nederland, waardoor kleine verschillen mogelijk zijn en elk stuk uniek is.</p>
+    <div class="detail-price" id="detail-price">€ 9,95</div>
     <div class="modal-actions">
       <button class="btn block" id="detail-add">In winkelwagen</button>
       <button class="btn primary block" id="detail-order">Nu bestellen</button>
@@ -432,7 +432,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     if(items.length===0){ grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">'+tr('empty')+'</div>'; return; }
     grid.innerHTML = items.map(function(p){
       var img = p.image_url || placeholderSvg(p.name); var pt = productText(p);
-      return '<div class="card"'+(p.id==='roze-gelkaars'?' data-detail="roze-gelkaars" title="Bekijk product"':'')+'><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(pt.name)+'" width="600" height="600" decoding="async"></div>'+
+      return '<div class="card" data-detail="'+p.id+'" title="Bekijk product"><div class="card-img"><img src="'+img+'" alt="'+escapeHtml(pt.name)+'" width="600" height="600" decoding="async"></div>'+
         '<div class="card-body"><div class="card-cat">'+catLabel(p.category)+'</div>'+
         '<div class="card-title">'+escapeHtml(pt.name)+'</div>'+
         '<div class="card-desc">'+escapeHtml(pt.description)+'</div>'+
@@ -489,7 +489,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     var addBtn = e.target.closest('[data-add]');
     var orderBtn = e.target.closest('[data-order]');
     var btn = addBtn || orderBtn;
-    if(!btn){ if(e.target.closest('[data-detail="roze-gelkaars"]')) detailOverlay.classList.add('show'); return; }
+    if(!btn){ var dc=e.target.closest('[data-detail]'); if(dc) openDetail(dc.getAttribute('data-detail')); return; }
     var id = btn.getAttribute(addBtn ? 'data-add' : 'data-order');
     var p = products.find(function(x){ return String(x.id)===id; });
     if(!p) return;
@@ -506,16 +506,36 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   });
   updateCartCount();
 
-  /* ---- product detail: Roze Gelkaars ---- */
-  var detailImages=['images/roze-gelkaars.svg?v=1','images/roze-gelkaars-2.svg?v=1','images/roze-gelkaars-3.svg?v=1','images/roze-gelkaars-4.svg?v=1','images/roze-gelkaars-5.svg?v=1'];
+  /* ---- product detail (all products) ---- */
   var detailOverlay=document.getElementById('detail-overlay');
   var detailMain=document.getElementById('detail-main');
   var detailThumbs=document.getElementById('detail-thumbs');
-  detailThumbs.innerHTML=detailImages.map(function(src,i){return '<button type="button" data-detail-img="'+i+'"'+(i===0?' class="active"':'')+' aria-label="Foto '+(i+1)+'"><img src="'+src+'" alt="Roze Gelkaars in Glas foto '+(i+1)+'"></button>';}).join('');
+  var detailCurrentId=null, detailImages=[];
+  var extraDetailImages={'roze-gelkaars':['images/roze-gelkaars.svg?v=1','images/roze-gelkaars-2.svg?v=1','images/roze-gelkaars-3.svg?v=1','images/roze-gelkaars-4.svg?v=1','images/roze-gelkaars-5.svg?v=1']};
+  function openDetail(id){
+    var p=products.find(function(x){return String(x.id)===String(id);});
+    if(!p) return;
+    detailCurrentId=p.id;
+    var pt=productText(p);
+    document.getElementById('detail-title').textContent=pt.name;
+    document.getElementById('detail-cat').textContent=catLabel(p.category);
+    document.getElementById('detail-desc').textContent=pt.description;
+    document.getElementById('detail-price').innerHTML=(p.old_price&&Number(p.old_price)>Number(p.price)?'<s>'+money(p.old_price)+'</s> ':'')+money(p.price);
+    detailImages=extraDetailImages[p.id]||[p.image_url||placeholderSvg(pt.name)];
+    detailMain.src=detailImages[0]; detailMain.alt=pt.name;
+    detailThumbs.style.display=detailImages.length>1?'grid':'none';
+    detailThumbs.innerHTML=detailImages.map(function(src,i){return '<button type="button" data-detail-img="'+i+'"'+(i===0?' class="active"':'')+' aria-label="Foto '+(i+1)+'"><img src="'+src+'" alt="'+escapeHtml(pt.name)+' foto '+(i+1)+'"></button>';}).join('');
+    var sold=p.stock!=null&&Number(p.stock)<=0;
+    document.getElementById('detail-add').disabled=sold;
+    document.getElementById('detail-order').disabled=sold;
+    document.getElementById('detail-add').textContent=sold?tr('soldOut'):tr('addCart');
+    document.getElementById('detail-order').textContent=tr('orderNow');
+    detailOverlay.classList.add('show');
+  }
   detailThumbs.addEventListener('click',function(e){var b=e.target.closest('[data-detail-img]');if(!b)return;detailMain.src=detailImages[Number(b.getAttribute('data-detail-img'))];detailThumbs.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b);});});
   document.getElementById('detail-close').addEventListener('click',function(){detailOverlay.classList.remove('show');});
   detailOverlay.addEventListener('click',function(e){if(e.target===detailOverlay)detailOverlay.classList.remove('show');});
-  function detailCart(order){var p=products.find(function(x){return x.id==='roze-gelkaars';});if(!p||(p.stock!=null&&Number(p.stock)<=0))return;var cur=cart[p.id]||0;if(p.stock!=null&&cur>=Number(p.stock)){if(order){window.location.href='winkelwagen.html';}else{showCartToast(tr('maxInCart'));}return;}cart[p.id]=cur+1;saveCart();if(order){window.location.href='winkelwagen.html';}else{showCartToast(tr('addedToCart'));detailOverlay.classList.remove('show');}}
+  function detailCart(order){var p=products.find(function(x){return String(x.id)===String(detailCurrentId);});if(!p||(p.stock!=null&&Number(p.stock)<=0))return;var cur=cart[p.id]||0;if(p.stock!=null&&cur>=Number(p.stock)){if(order){window.location.href='winkelwagen.html';}else{showCartToast(tr('maxInCart'));}return;}cart[p.id]=cur+1;saveCart();if(order){window.location.href='winkelwagen.html';}else{showCartToast(tr('addedToCart'));detailOverlay.classList.remove('show');}}
   document.getElementById('detail-add').addEventListener('click',function(){detailCart(false);});
   document.getElementById('detail-order').addEventListener('click',function(){detailCart(true);});
 
