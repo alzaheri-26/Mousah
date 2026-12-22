@@ -89,8 +89,8 @@
     </div>
   </header>
   <div class="trust">
-    <div><b data-i18n="trustPay">Veilig betalen</b><span>iDEAL · Mollie</span></div>
-    <div><b data-i18n="trustShip">Verzending € 4,95</b><span data-i18n="freeFrom">Gratis verzending vanaf € 35</span></div>
+    <div><b data-i18n="trustPay">Veilig betalen</b><span>iDEAL · Creditcard · Apple Pay · Mollie</span></div>
+    <div><b data-i18n="trustShip">Verzending € 4,95</b><span data-i18n="freeFrom">Gratis vanaf € 35 · levertijd 1–3 werkdagen</span></div>
     <div><b data-i18n="trustReturn">14 dagen retour</b><span data-i18n="trustReturnSub">Ongebruikt &amp; onbeschadigd</span></div>
   </div>
 
@@ -107,9 +107,12 @@
       <div class="field"><label data-i18n="fullName">Volledige naam</label><input type="text" id="of-name" required autocomplete="name"></div>
       <div class="field"><label data-i18n="email">E-mailadres</label><input type="email" id="of-email" required placeholder="naam@voorbeeld.nl" autocomplete="email"></div>
       <div class="field"><label data-i18n="phone">Telefoonnummer</label><input type="tel" id="of-phone" required placeholder="06xxxxxxxx" autocomplete="tel"></div>
-      <div class="field"><label data-i18n="address">Bezorgadres</label><input type="text" id="of-address" required autocomplete="street-address"></div>
+      <div class="field"><label data-i18n="street">Straat en huisnummer</label><input type="text" id="of-street" required autocomplete="street-address"></div>
+      <div class="field"><label data-i18n="postcode">Postcode</label><input type="text" id="of-postcode" required autocomplete="postal-code" placeholder="1234 AB"></div>
+      <div class="field"><label data-i18n="city">Plaats</label><input type="text" id="of-city" required autocomplete="address-level2"></div>
+      <div class="field"><label data-i18n="country">Land</label><input type="text" id="of-country" required value="Nederland" autocomplete="country-name"></div>
       <div class="field"><label data-i18n="notes">Extra opmerkingen (optioneel)</label><textarea id="of-notes"></textarea></div>
-      <div class="payment-note" data-i18n="paymentNote">Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).</div>
+      <div class="payment-note" data-i18n="paymentNote">Alle prijzen zijn inclusief btw. Veilig betalen met iDEAL, creditcard of Apple Pay via Mollie.</div>
       <button type="submit" class="btn primary block" id="order-submit-btn" data-i18n="pay">Doorgaan naar betalen</button>
       <div class="status-msg" id="order-status"></div>
     </form>
@@ -125,9 +128,9 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
   "use strict";
   var currentLang = localStorage.getItem('mz-lang') || 'nl';
   var I18N = {
-    nl:{cart:'Winkelwagen',continueShopping:'Verder winkelen',clearCart:'Winkelwagen leegmaken',emptyCart:'Uw winkelwagen is leeg.',remove:'Verwijderen',soldOut:'Uitverkocht',price:'Prijs',shipping:'Verzending',free:'Gratis',total:'Totaal',freeFrom:'Gratis verzending vanaf € 35',confirmOrder:'Bestelling bevestigen',orderSub:'Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina',fullName:'Volledige naam',email:'E-mailadres',phone:'Telefoonnummer',address:'Bezorgadres',notes:'Extra opmerkingen (optioneel)',paymentNote:'Veilig betalen via iDEAL, creditcard, Apple Pay of andere methoden (Mollie).',pay:'Doorgaan naar betalen',busy:'Bezig...',error:'Er ging iets mis: ',details:'Gegevens',payment:'Betalen',trustPay:'Veilig betalen',trustShip:'Verzending € 4,95',trustReturn:'14 dagen retour',trustReturnSub:'Ongebruikt & onbeschadigd'},
-    en:{cart:'Cart',continueShopping:'Continue shopping',clearCart:'Clear cart',emptyCart:'Your cart is empty.',remove:'Remove',soldOut:'Sold out',price:'Price',shipping:'Shipping',free:'Free',total:'Total',freeFrom:'Free shipping from €35',confirmOrder:'Confirm order',orderSub:'Enter your details and you will be taken straight to the secure payment page',fullName:'Full name',email:'Email address',phone:'Phone number',address:'Delivery address',notes:'Extra notes (optional)',paymentNote:'Pay securely with iDEAL, credit card, Apple Pay or other methods (Mollie).',pay:'Continue to payment',busy:'Please wait...',error:'Something went wrong: ',details:'Details',payment:'Payment',trustPay:'Secure payment',trustShip:'Shipping €4.95',trustReturn:'14-day returns',trustReturnSub:'Unused & undamaged'},
-    ar:{cart:'سلة التسوق',continueShopping:'متابعة التسوق',clearCart:'إفراغ السلة',emptyCart:'سلتك فارغة.',remove:'حذف',soldOut:'نفدت الكمية',price:'السعر',shipping:'الشحن',free:'مجاني',total:'المجموع',freeFrom:'شحن مجاني من €35',confirmOrder:'تأكيد الطلب',orderSub:'املأ بياناتك وسيتم تحويلك مباشرة إلى صفحة الدفع الآمنة',fullName:'الاسم الكامل',email:'البريد الإلكتروني',phone:'رقم الهاتف',address:'عنوان التوصيل',notes:'ملاحظات إضافية (اختياري)',paymentNote:'ادفع بأمان عبر iDEAL أو بطاقة الائتمان أو Apple Pay أو طرق أخرى (Mollie).',pay:'المتابعة للدفع',busy:'جاري المعالجة...',error:'حدث خطأ: ',details:'البيانات',payment:'الدفع',trustPay:'دفع آمن',trustShip:'الشحن €4.95',trustReturn:'إرجاع خلال 14 يومًا',trustReturnSub:'غير مستخدم وغير تالف'}
+    nl:{cart:'Winkelwagen',continueShopping:'Verder winkelen',clearCart:'Winkelwagen leegmaken',emptyCart:'Uw winkelwagen is leeg.',remove:'Verwijderen',soldOut:'Uitverkocht',price:'Prijs',shipping:'Verzending',free:'Gratis',total:'Totaal',freeFrom:'Gratis vanaf € 35 · levertijd 1–3 werkdagen',confirmOrder:'Bestelling bevestigen',orderSub:'Vul uw gegevens in, u wordt daarna direct doorgestuurd naar de beveiligde betaalpagina',fullName:'Volledige naam',email:'E-mailadres',phone:'Telefoonnummer',address:'Bezorgadres',street:'Straat en huisnummer',postcode:'Postcode',city:'Plaats',country:'Land',notes:'Extra opmerkingen (optioneel)',paymentNote:'Alle prijzen zijn inclusief btw. Veilig betalen met iDEAL, creditcard of Apple Pay via Mollie.',pay:'Doorgaan naar betalen',busy:'Bezig...',error:'Er ging iets mis: ',details:'Gegevens',payment:'Betalen',trustPay:'Veilig betalen',trustShip:'Verzending € 4,95',trustReturn:'14 dagen retour',trustReturnSub:'Ongebruikt & onbeschadigd'},
+    en:{cart:'Cart',continueShopping:'Continue shopping',clearCart:'Clear cart',emptyCart:'Your cart is empty.',remove:'Remove',soldOut:'Sold out',price:'Price',shipping:'Shipping',free:'Free',total:'Total',freeFrom:'Free from €35 · delivery 1–3 business days',confirmOrder:'Confirm order',orderSub:'Enter your details and you will be taken straight to the secure payment page',fullName:'Full name',email:'Email address',phone:'Phone number',address:'Delivery address',street:'Street and house number',postcode:'Postcode',city:'City',country:'Country',notes:'Extra notes (optional)',paymentNote:'All prices include VAT. Pay securely with iDEAL, credit card or Apple Pay via Mollie.',pay:'Continue to payment',busy:'Please wait...',error:'Something went wrong: ',details:'Details',payment:'Payment',trustPay:'Secure payment',trustShip:'Shipping €4.95',trustReturn:'14-day returns',trustReturnSub:'Unused & undamaged'},
+    ar:{cart:'سلة التسوق',continueShopping:'متابعة التسوق',clearCart:'إفراغ السلة',emptyCart:'سلتك فارغة.',remove:'حذف',soldOut:'نفدت الكمية',price:'السعر',shipping:'الشحن',free:'مجاني',total:'المجموع',freeFrom:'مجاني من €35 · التوصيل 1–3 أيام عمل',confirmOrder:'تأكيد الطلب',orderSub:'املأ بياناتك وسيتم تحويلك مباشرة إلى صفحة الدفع الآمنة',fullName:'الاسم الكامل',email:'البريد الإلكتروني',phone:'رقم الهاتف',address:'عنوان التوصيل',street:'الشارع ورقم البيت',postcode:'الرمز البريدي',city:'المدينة',country:'الدولة',notes:'ملاحظات إضافية (اختياري)',paymentNote:'جميع الأسعار شاملة الضريبة. ادفع بأمان عبر iDEAL أو بطاقة الائتمان أو Apple Pay عبر Mollie.',pay:'المتابعة للدفع',busy:'جاري المعالجة...',error:'حدث خطأ: ',details:'البيانات',payment:'الدفع',trustPay:'دفع آمن',trustShip:'الشحن €4.95',trustReturn:'إرجاع خلال 14 يومًا',trustReturnSub:'غير مستخدم وغير تالف'}
   };
   var NAMES = {
     'peony-red':{en:'Peony Candle – Red',ar:'شمعة وردة بيوني – حمراء'},
@@ -244,7 +247,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
           name: document.getElementById('of-name').value.trim(),
           email: document.getElementById('of-email').value.trim(),
           phone: document.getElementById('of-phone').value.trim(),
-          address: document.getElementById('of-address').value.trim(),
+          address: [document.getElementById('of-street').value.trim(), document.getElementById('of-postcode').value.trim()+' '+document.getElementById('of-city').value.trim(), document.getElementById('of-country').value.trim()].join(', '),
           notes: document.getElementById('of-notes').value.trim()
         })
       });
